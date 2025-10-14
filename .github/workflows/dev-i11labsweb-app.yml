@@ -15,8 +15,8 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      # Step 2: Install SSH and Git
-      - name: Install SSH & Git
+      # Step 2: Install SSH, Git, Curl
+      - name: Install SSH & Git & Curl
         run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
       # Step 3: Setup SSH manually
@@ -27,8 +27,9 @@ jobs:
           chmod 600 ~/.ssh/dev-i11labswebkey
           eval "$(ssh-agent -s)"
           ssh-add ~/.ssh/dev-i11labswebkey
+          ssh-keyscan -p 8866 -H 45.56.68.151 >> ~/.ssh/known_hosts
 
-      # Step 4: Deploy to server, install PNPM, install deps, build, and restart PM2
+      # Step 4: Deploy to server, install PNPM, build, restart PM2, enable startup and log rotation
       - name: Deploy to Dev Server
         run: |
           ssh -p 8866 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 '
@@ -53,12 +54,24 @@ jobs:
               export PATH=$HOME/.local/share/pnpm:$PATH
             fi
 
-            # Install dependencies using PNPM
+            # Install dependencies and build
             pnpm install
-
-            # Build project (adjust if your build script is different)
             pnpm run build
 
-            # Restart PM2 process
+            # Restart PM2 process (or start if not running)
             pm2 restart server || pm2 start server.js --name server
+
+            # Enable PM2 startup on system reboot
+            pm2 startup systemd -u vengaldevops --hp /home/vengaldevops
+            pm2 save
+
+            # Install PM2 log rotate module
+            pm2 install pm2-logrotate
+
+            # Configure log rotation
+            pm2 set pm2-logrotate:max_size 10M       
+            pm2 set pm2-logrotate:retain 14           
+            pm2 set pm2-logrotate:compress true       
+            pm2 set pm2-logrotate:rotateInterval '0 0 * * *'  
+            pm2 save
           '
