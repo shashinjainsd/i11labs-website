@@ -1,4 +1,3 @@
-
 name: Dev i11labs Deployment
 
 on:
@@ -26,24 +25,30 @@ jobs:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 <<'EOF'
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 << 'EOF'
             set -e
             echo "Starting deployment..."
 
+            # Export GitHub token inside remote shell
+            export GITHUB_TOKEN="'"${GITHUB_TOKEN}"'"
+
+            # Ensure deployment directory exists
             echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
             echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
             cd /var/www/html/i11labs_webpage
 
+            # Clone or update repository
             if [ ! -d ".git" ]; then
               echo "Cloning repository..."
-              git clone -b dev https://${GITHUB_TOKEN}@github.com/i11labs/i11labs_webpage.git .
+              git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
             else
               echo "Pulling latest code..."
               git reset --hard
               git clean -fd
-              git pull https://${GITHUB_TOKEN}@github.com/i11labs/i11labs_webpage.git dev
+              git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
             fi
 
+            # Setup PNPM
             export PNPM_HOME="$HOME/.local/share/pnpm"
             export PATH="$PNPM_HOME:$PATH"
 
@@ -53,23 +58,28 @@ jobs:
               source ~/.bashrc
             fi
 
+            # PNPM caching for faster builds
+            export NODE_ENV=production
+            pnpm fetch
+
             echo "Installing dependencies..."
-            pnpm install
+            pnpm install --shamefully-hoist --prefer-frozen-lockfile || pnpm install
 
             echo "Building Next.js static site..."
             pnpm run build
             pnpm exec next export
 
-            echo "Starting static site using PM2..."
+            # Setup PM2 if missing
             if ! command -v pm2 &>/dev/null; then
               echo "$SUDO_PASS" | sudo -S npm install -g pm2
             fi
 
+            # Start static site with PM2
             pm2 delete i11labs_webpage 2>/dev/null || true
             pm2 start "npx serve -s out -l 3000" --name i11labs_webpage
             pm2 save
             pm2 startup systemd -u vengaldevops --hp /home/vengaldevops || true
 
-            echo "Deployment completed successfully."
+            echo "Deployment completed."
             pm2 list
           EOF
