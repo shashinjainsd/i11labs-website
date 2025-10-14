@@ -14,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: dev
+          ref: main
 
       - name: Setup SSH access
         uses: webfactory/ssh-agent@v0.9.0
@@ -30,7 +30,7 @@ jobs:
           echo "Checking project folder"
           if [ ! -d "i11labs_webpage" ]; then
             echo "Cloning fresh repository via SSH..."
-            git clone -b dev git@github.com:i11labs/i11labs_webpage.git
+            git clone  git@github.com:i11labs/i11labs_webpage.git
           fi
 
           cd i11labs_webpage
