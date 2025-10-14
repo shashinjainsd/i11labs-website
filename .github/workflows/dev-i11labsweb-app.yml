@@ -1,3 +1,4 @@
+
 name: Dev i11labs Deployment
 
 on:
@@ -25,7 +26,7 @@ jobs:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 /bin/bash << 'EOF'
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 <<'EOF'
             set -e
             echo "Starting deployment..."
 
@@ -52,7 +53,7 @@ jobs:
               source ~/.bashrc
             fi
 
-            echo "Installing dependencies (without frozen lock)..."
+            echo "Installing dependencies..."
             pnpm install
 
             echo "Building Next.js static site..."
