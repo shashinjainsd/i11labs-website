@@ -17,18 +17,21 @@ jobs:
 
       # Step 2: Install SSH and Git
       - name: Install SSH & Git
-        run: sudo apt-get update && sudo apt-get install -y openssh-client git
+        run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      # Step 3: Setup SSH agent with private key
-      - name: Add SSH key
-        uses: webfactory/ssh-agent@v0
-        with:
-          ssh-private-key: ${{ secrets.DEV_SERVER_SSH_KEY }}
+      # Step 3: Setup SSH manually
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEV_SERVER_SSH_KEY }}" > ~/.ssh/dev-i11labswebkey
+          chmod 600 ~/.ssh/dev-i11labswebkey
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/dev-i11labswebkey
 
       # Step 4: Deploy to server, install PNPM, install deps, build, and restart PM2
       - name: Deploy to Dev Server
         run: |
-          ssh -p 8866 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151
+          ssh -p 8866 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 '
             # Create deployment folder if it does not exist
             sudo mkdir -p /var/www/html/i11labs_webpage
             sudo chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
