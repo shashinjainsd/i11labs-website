@@ -19,22 +19,21 @@ jobs:
       - name: Install SSH, Git & Curl
         run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      # Step 3: Setup SSH key correctly
-      - name: Setup SSH key
-        run: |
-          mkdir -p ~/.ssh
-          # Preserve newlines using printf
-          printf "%s" "${{ secrets.DEV_SERVER_SSH_KEY }}" > ~/.ssh/dev-i11labswebkey
-          chmod 600 ~/.ssh/dev-i11labswebkey
-          eval "$(ssh-agent -s)"
-          ssh-add ~/.ssh/dev-i11labswebkey
-          ssh-keyscan -p 8866 -H 45.56.68.151 >> ~/.ssh/known_hosts
+      # Step 3: Start SSH agent and add private key from Secrets
+      - name: Setup SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DEV_SERVER_SSH_KEY }}
 
-      # Step 4: Deploy to server
+      # Step 4: Add server to known hosts (avoid host verification issues)
+      - name: Add server to known_hosts
+        run: ssh-keyscan -p 8866 -H 45.56.68.151 >> ~/.ssh/known_hosts
+
+      # Step 5: Deploy to server
       - name: Deploy to Dev Server
         run: |
           ssh -p 8866 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 '
-            # Create deployment folder if missing
+            # Create deployment folder
             sudo mkdir -p /var/www/html/i11labs_webpage
             sudo chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
 
@@ -59,14 +58,14 @@ jobs:
             pnpm install
             pnpm run build
 
-            # Restart PM2 process or start if not running
+            # Restart PM2 process
             pm2 restart server || pm2 start server.js --name server
 
-            # Enable PM2 startup on system reboot
+            # Enable PM2 startup on reboot
             pm2 startup systemd -u vengaldevops --hp /home/vengaldevops
             pm2 save
 
-            # Install PM2 log rotate module
+            # Install and configure PM2 log rotation
             pm2 install pm2-logrotate
             pm2 set pm2-logrotate:max_size 10M
             pm2 set pm2-logrotate:retain 14
