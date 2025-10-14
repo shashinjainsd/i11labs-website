@@ -15,27 +15,29 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      # Step 2: Install SSH, Git, Curl
+      # Step 2: Install SSH, Git & Curl
       - name: Install SSH, Git & Curl
         run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      # Step 3: Setup SSH agent and add private key
+      # Step 3: Setup SSH agent with private key
       - name: Setup SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.DEV_SERVER_SSH_KEY }}
 
-      # Step 4: Add server to known_hosts (ignore exit code)
+      # Step 4: Add server to known_hosts
       - name: Add server to known_hosts
         run: ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts || true
 
-      # Step 5: Deploy to server
+      # Step 5: Deploy to server using SUDO_PASSWORD
       - name: Deploy to Dev Server
+        env:
+          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
         run: |
-          ssh -p 22 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 '
-            # Use SUDO_PASSWORD for all sudo commands
-            echo "${{ secrets.SUDO_PASSWORD }}" | sudo -S mkdir -p /var/www/html/i11labs_webpage
-            echo "${{ secrets.SUDO_PASSWORD }}" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
+          ssh -p 22 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 bash -s <<'ENDSSH'
+            # Use SUDO_PASS for all sudo commands
+            sudo -S -p "" mkdir -p /var/www/html/i11labs_webpage <<< "$SUDO_PASS"
+            sudo -S -p "" chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage <<< "$SUDO_PASS"
 
             cd /var/www/html/i11labs_webpage
 
@@ -48,7 +50,7 @@ jobs:
               git pull origin dev
             fi
 
-            # Install PNPM if not already installed
+            # Install PNPM if not installed
             if ! command -v pnpm &> /dev/null; then
               curl -fsSL https://get.pnpm.io/install.sh | sh -
               export PATH=$HOME/.local/share/pnpm:$PATH
@@ -74,4 +76,4 @@ jobs:
             pm2 set pm2-logrotate:compress true
             pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
             pm2 save
-          '
+ENDSSH
