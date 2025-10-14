@@ -11,80 +11,87 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Checkout repo
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      # Step 2: Install SSH, Git & Curl
-      - name: Install SSH, Git & Curl
+      - name: Install SSH dependencies
         run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      # Step 3: Setup SSH agent with private key
-      - name: Setup SSH agent
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.DEV_SERVER_SSH_KEY }}
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          # Add the private key
+          echo "${{ secrets.DEV_SERVER_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          # Add known_hosts
+          ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
 
-      # Step 4: Add server to known_hosts
-      - name: Add server to known_hosts
-        run: ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts
+      - name: Test SSH connection
+        run: |
+          echo "Testing SSH connection..."
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 "echo 'SSH Connection successful'"
 
-      # Step 5: Deploy to server using SUDO_PASSWORD
       - name: Deploy to Dev Server
         env:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
         run: |
-          ssh -p 22 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 /bin/bash << 'EOF'
-            set -e  # Exit on error
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 /bin/bash << 'EOF'
+            set -e
+            echo "Starting deployment..."
             
-            # Use SUDO_PASS for all sudo commands
+            # Create directory and set permissions
             echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
             echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
 
             cd /var/www/html/i11labs_webpage
 
-            # Clone repo if first-time deployment, else pull latest updates
+            # Clone or update repo
             if [ ! -d ".git" ]; then
-              git clone -b dev git@github.com:i11labs/i11labs_webpage.git .
+              echo "Cloning repository for first-time deployment..."
+              git clone -b dev https://github.com/i11labs/i11labs_webpage.git .
             else
+              echo "Updating existing repository..."
               git reset --hard
               git clean -fd
               git pull origin dev
             fi
 
-            # Setup PNPM environment
+            # Setup PNPM
             export PNPM_HOME="$HOME/.local/share/pnpm"
             export PATH="$PNPM_HOME:$PATH"
             
-            # Install PNPM if not installed
             if ! command -v pnpm &> /dev/null; then
+              echo "Installing PNPM..."
               curl -fsSL https://get.pnpm.io/install.sh | sh -
-              # Reload profile to make pnpm available
-              source ~/.bashrc 2>/dev/null || true
+              source ~/.bashrc
             fi
 
-            # Install dependencies and build
+            echo "Installing dependencies..."
             pnpm install
+
+            echo "Building application..."
             pnpm run build
 
-            # Restart PM2 process (or start if not running)
-            pm2 restart server || pm2 start server.js --name server
+            echo "Setting up PM2..."
+            # Restart or start PM2 process
+            pm2 delete server 2>/dev/null || true
+            pm2 start server.js --name server
 
-            # Enable PM2 startup on system reboot (only if not already set up)
+            # Setup PM2 startup
             pm2 startup systemd -u vengaldevops --hp /home/vengaldevops 2>/dev/null || true
             pm2 save
 
-            # Install PM2 log rotate module if not installed
-            if ! pm2 list | grep -q "pm2-logrotate"; then
-              pm2 install pm2-logrotate
-            fi
-
-            # Configure log rotation
+            # Setup log rotation
+            pm2 install pm2-logrotate --silent 2>/dev/null || true
             pm2 set pm2-logrotate:max_size 10M
             pm2 set pm2-logrotate:retain 14
             pm2 set pm2-logrotate:compress true
             pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
             pm2 save
             
-            echo "✅ Deployment completed successfully!"
+            echo "Deployment completed successfully!"
+            echo "PM2 status:"
+            pm2 status
           EOF
