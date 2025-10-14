@@ -1,4 +1,4 @@
-name: Dev i11labs Deployment
+name: Deploy i11labs Webpage to  Prod Server
 
 on:
   push:
@@ -7,91 +7,47 @@ on:
 
 jobs:
   deploy:
-    name: Deploy Static Frontend
+    name: Deploy to Prod
     runs-on: ubuntu-latest
 
     steps:
-      # 1️⃣ Checkout the repository
-      - name: Checkout repo
-        uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: dev
 
-      # 2️⃣ Install SSH and Git dependencies
-      - name: Install SSH dependencies
-        run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
+      - name: Setup SSH access
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      # 3️⃣ Setup SSH key to connect to server
-      - name: Setup SSH key
+      - name: Deploy on Linode
         run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          echo "${{ secrets.DEV_SERVER_SSH_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts
-          chmod 644 ~/.ssh/known_hosts
+          ssh -o StrictHostKeyChecking=no ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
+          set -e
+          cd /home/${USER}
 
-      # 4️⃣ Test SSH connection
-      - name: Test SSH connection
-        run: |
-          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
-            vengaldevops@45.56.68.151 "echo 'SSH connection successful'"
+          echo "Checking project folder"
+          if [ ! -d "i11labs_webpage" ]; then
+            echo "Cloning fresh repository..."
+            git clone -b dev https://github.com/i11labs/i11labs_webpage.git
+          fi
 
-      # 5️⃣ Deploy static frontend to server
-      - name: Deploy Static Frontend
-        env:
-          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
-        run: |
-          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
-            vengaldevops@45.56.68.151 \
-            "export SUDO_PASS=${SUDO_PASS} && bash -s" << 'EOF'
-              set -e
-              echo "Starting deployment..."
+          cd i11labs_webpage
+          echo "Pulling latest code"
+          git fetch origin dev
+          git reset --hard origin/dev
 
-              # 1️⃣ Create folder and set permissions
-              echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
-              echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
-              cd /var/www/html/i11labs_webpage
+          echo "Installing dependencies"
+          npm install --legacy-peer-deps
 
-              # 2️⃣ Clone or update repository
-              if [ ! -d ".git" ]; then
-                git clone -b dev https://github.com/i11labs/i11labs_webpage.git .
-              else
-                git reset --hard
-                git clean -fd
-                git pull origin dev
-              fi
+          echo "Building Next.js project"
+          npm run build
 
-              # 3️⃣ Setup PNPM
-              export PNPM_HOME="$HOME/.local/share/pnpm"
-              export PATH="$PNPM_HOME:$PATH"
+          echo "Restarting PM2 process"
+          pm2 delete i11labs-dev || true
+          pm2 start npm --name "i11labs-prod" -- run start -- -p 3010
+          pm2 save
 
-              if ! command -v pnpm &> /dev/null; then
-                curl -fsSL https://get.pnpm.io/install.sh | sh -
-                source ~/.bashrc
-              fi
-
-              # 4️⃣ PNPM caching (optional speed up)
-              if [ -f pnpm-lock.yaml ]; then
-                echo "Installing dependencies with lockfile..."
-                pnpm install --frozen-lockfile
-              else
-                echo "Installing dependencies without lockfile..."
-                pnpm install
-              fi
-
-              # 5️⃣ Build and export static frontend
-              pnpm run build
-              pnpm run export
-
-              # 6️⃣ Setup PM2 to serve static files
-              if ! command -v pm2 &> /dev/null; then
-                echo "$SUDO_PASS" | sudo -S npm install -g pm2
-              fi
-
-              pm2 delete i11labs_webpage 2>/dev/null || true
-              pm2 start "npx serve -s out -l 3000" --name i11labs_webpage
-              pm2 save
-              pm2 startup systemd -u vengaldevops --hp /home/vengaldevops 2>/dev/null || true
-
-              echo "Deployment completed successfully."
-              pm2 list
+          echo "Deployment successful"
           EOF
