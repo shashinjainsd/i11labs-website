@@ -19,27 +19,27 @@ jobs:
       - name: Install SSH, Git & Curl
         run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      # Step 3: Start SSH agent and add private key from Secrets
+      # Step 3: Setup SSH agent and add private key
       - name: Setup SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.DEV_SERVER_SSH_KEY }}
 
-      # Step 4: Add server to known hosts (avoid host verification issues)
+      # Step 4: Add server to known_hosts (ignore exit code)
       - name: Add server to known_hosts
-        run: ssh-keyscan -p 8866 -H 45.56.68.151 >> ~/.ssh/known_hosts
+        run: ssh-keyscan -p 8866 -H 45.56.68.151 >> ~/.ssh/known_hosts || true
 
       # Step 5: Deploy to server
       - name: Deploy to Dev Server
         run: |
           ssh -p 8866 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 '
-            # Create deployment folder
+            # Create deployment folder if it does not exist
             sudo mkdir -p /var/www/html/i11labs_webpage
             sudo chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
 
             cd /var/www/html/i11labs_webpage
 
-            # Clone repo if first-time deployment, else pull latest
+            # Clone repo if first-time deployment, else pull latest updates
             if [ ! -d ".git" ]; then
               git clone -b dev git@github.com:i11labs/i11labs_webpage.git .
             else
@@ -48,7 +48,7 @@ jobs:
               git pull origin dev
             fi
 
-            # Install PNPM if missing
+            # Install PNPM if not already installed
             if ! command -v pnpm &> /dev/null; then
               curl -fsSL https://get.pnpm.io/install.sh | sh -
               export PATH=$HOME/.local/share/pnpm:$PATH
@@ -58,15 +58,17 @@ jobs:
             pnpm install
             pnpm run build
 
-            # Restart PM2 process
+            # Restart PM2 process (or start if not running)
             pm2 restart server || pm2 start server.js --name server
 
-            # Enable PM2 startup on reboot
+            # Enable PM2 startup on system reboot
             pm2 startup systemd -u vengaldevops --hp /home/vengaldevops
             pm2 save
 
-            # Install and configure PM2 log rotation
+            # Install PM2 log rotate module
             pm2 install pm2-logrotate
+
+            # Configure log rotation
             pm2 set pm2-logrotate:max_size 10M
             pm2 set pm2-logrotate:retain 14
             pm2 set pm2-logrotate:compress true
