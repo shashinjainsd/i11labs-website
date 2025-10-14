@@ -1,61 +1,53 @@
-name: Dev i11labs Deployment
+name: Deploy i11labs Webpage to Prod Server
 
 on:
   push:
     branches:
-      - dev
+      - main
 
 jobs:
   deploy:
-    name: Deploy to Dev-i11labs-Server
+    name: Deploy to Prod
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Checkout repo
-      - name: Checkout repo
-        uses: actions/checkout@v3
-
-      # Step 2: Install SSH and Git
-      - name: Install SSH & Git
-        run: sudo apt-get update && sudo apt-get install -y openssh-client git
-
-      # Step 3: Setup SSH agent with private key
-      - name: Add SSH key
-        uses: webfactory/ssh-agent@v0.8.3
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
-          ssh-private-key: ${{ secrets.DEV_SERVER_SSH_KEY }}
+          ref: main
 
-      # Step 4: Deploy to server, install PNPM, install deps, build, and restart PM2
-      - name: Deploy to Dev Server
+      - name: Setup SSH access
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Deploy on i11labs webapp in prod server
         run: |
-          ssh -p 8866 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151
-            # Create deployment folder if it does not exist
-            sudo mkdir -p /var/www/html/i11labs_webpage
-            sudo chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
+          ssh -o StrictHostKeyChecking=no ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
+          set -e
+          cd /home/${USER}
 
-            cd /var/www/html/i11labs_webpage
+          echo "Checking project folder"
+          if [ ! -d "i11labs_webpage" ]; then
+            echo "Cloning fresh repository via SSH..."
+            git clone  git@github.com:i11labs/i11labs_webpage.git
+          fi
 
-            # Clone repo if first-time deployment, else pull latest updates
-            if [ ! -d ".git" ]; then
-              git clone -b dev git@github.com:i11labs/i11labs_webpage.git .
-            else
-              git reset --hard
-              git clean -fd
-              git pull origin dev
-            fi
+          cd i11labs_webpage
+          echo "Pulling latest code via SSH"
+          git fetch origin main
+          git reset --hard origin/main
 
-            # Install PNPM if not already installed
-            if ! command -v pnpm &> /dev/null; then
-              curl -fsSL https://get.pnpm.io/install.sh | sh -
-              export PATH=$HOME/.local/share/pnpm:$PATH
-            fi
+          echo "Installing dependencies"
+          npm install --legacy-peer-deps
 
-            # Install dependencies using PNPM
-            pnpm install
+          echo "Building Next.js project"
+          npm run build
 
-            # Build project (adjust if your build script is different)
-            pnpm run build
+          echo "Restarting PM2 process"
+          pm2 delete i11labs-prod || true
+          pm2 start npm --name "i11labs-prod" -- run start -- -p 3011
+          pm2 save
 
-            # Restart PM2 process
-            pm2 restart server || pm2 start server.js --name server
-          '
+          echo "Deployment successful"
+          EOF
