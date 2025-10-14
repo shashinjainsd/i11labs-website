@@ -7,11 +7,11 @@ on:
 
 jobs:
   deploy:
-    name: Deploy to Dev-i11labs-Server
+    name: Deploy Static Frontend
     runs-on: ubuntu-latest
 
     steps:
-      # 1️⃣ Checkout repo
+      # 1️⃣ Checkout the repository
       - name: Checkout repo
         uses: actions/checkout@v3
 
@@ -19,7 +19,7 @@ jobs:
       - name: Install SSH dependencies
         run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      # 3️⃣ Setup SSH key
+      # 3️⃣ Setup SSH key to connect to server
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
@@ -32,51 +32,58 @@ jobs:
       # 4️⃣ Test SSH connection
       - name: Test SSH connection
         run: |
-          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 "echo 'SSH Connection successful'"
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
+            vengaldevops@45.56.68.151 "echo 'SSH connection successful'"
 
-      # 5️⃣ Deploy to server
-      - name: Deploy to Dev Server
+      # 5️⃣ Deploy static frontend to server
+      - name: Deploy Static Frontend
         env:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
-          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
         run: |
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
             vengaldevops@45.56.68.151 \
-            "export GITHUB_TOKEN=${GITHUB_TOKEN} SUDO_PASS=${SUDO_PASS} && bash -s" << 'EOF'
+            "export SUDO_PASS=${SUDO_PASS} && bash -s" << 'EOF'
               set -e
-
               echo "Starting deployment..."
 
-              # Ensure deployment directory exists
+              # 1️⃣ Create folder and set permissions
               echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
               echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
               cd /var/www/html/i11labs_webpage
 
-              # Clone or pull repository
+              # 2️⃣ Clone or update repository
               if [ ! -d ".git" ]; then
-                git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
+                git clone -b dev https://github.com/i11labs/i11labs_webpage.git .
               else
                 git reset --hard
                 git clean -fd
-                git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
+                git pull origin dev
               fi
 
-              # Setup PNPM
+              # 3️⃣ Setup PNPM
               export PNPM_HOME="$HOME/.local/share/pnpm"
               export PATH="$PNPM_HOME:$PATH"
-              if ! command -v pnpm &>/dev/null; then
+
+              if ! command -v pnpm &> /dev/null; then
                 curl -fsSL https://get.pnpm.io/install.sh | sh -
                 source ~/.bashrc
               fi
 
-              # Install dependencies with caching
-              pnpm install
+              # 4️⃣ PNPM caching (optional speed up)
+              if [ -f pnpm-lock.yaml ]; then
+                echo "Installing dependencies with lockfile..."
+                pnpm install --frozen-lockfile
+              else
+                echo "Installing dependencies without lockfile..."
+                pnpm install
+              fi
 
-              # Build Next.js static site
+              # 5️⃣ Build and export static frontend
               pnpm run build
+              pnpm run export
 
-              # Serve static export using PM2
-              if ! command -v pm2 &>/dev/null; then
+              # 6️⃣ Setup PM2 to serve static files
+              if ! command -v pm2 &> /dev/null; then
                 echo "$SUDO_PASS" | sudo -S npm install -g pm2
               fi
 
@@ -84,14 +91,6 @@ jobs:
               pm2 start "npx serve -s out -l 3000" --name i11labs_webpage
               pm2 save
               pm2 startup systemd -u vengaldevops --hp /home/vengaldevops 2>/dev/null || true
-
-              # PM2 logrotate setup
-              pm2 install pm2-logrotate --silent 2>/dev/null || true
-              pm2 set pm2-logrotate:max_size 10M
-              pm2 set pm2-logrotate:retain 14
-              pm2 set pm2-logrotate:compress true
-              pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
-              pm2 save
 
               echo "Deployment completed successfully."
               pm2 list
