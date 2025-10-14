@@ -1,9 +1,9 @@
-name: Deploy i11labs Webpage to  Prod Server
+name: Deploy i11labs Webpage to Prod Server
 
 on:
   push:
     branches:
-      - dev
+      - main
 
 jobs:
   deploy:
@@ -21,7 +21,7 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      - name: Deploy on Linode
+      - name: Deploy on i11labs webapp in prod server
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
           set -e
@@ -29,12 +29,12 @@ jobs:
 
           echo "Checking project folder"
           if [ ! -d "i11labs_webpage" ]; then
-            echo "Cloning fresh repository..."
-            git clone -b dev https://github.com/i11labs/i11labs_webpage.git
+            echo "Cloning fresh repository via SSH..."
+            git clone -b dev git@github.com:i11labs/i11labs_webpage.git
           fi
 
           cd i11labs_webpage
-          echo "Pulling latest code"
+          echo "Pulling latest code via SSH"
           git fetch origin dev
           git reset --hard origin/dev
 
@@ -45,8 +45,8 @@ jobs:
           npm run build
 
           echo "Restarting PM2 process"
-          pm2 delete i11labs-dev || true
-          pm2 start npm --name "i11labs-prod" -- run start -- -p 3010
+          pm2 delete i11labs-prod || true
+          pm2 start npm --name "i11labs-prod" -- run start -- -p 3011
           pm2 save
 
           echo "Deployment successful"
