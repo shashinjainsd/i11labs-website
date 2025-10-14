@@ -27,15 +27,15 @@ jobs:
 
       # Step 4: Add server to known_hosts (ignore exit code)
       - name: Add server to known_hosts
-        run: ssh-keyscan -p 8866 -H 45.56.68.151 >> ~/.ssh/known_hosts || true
+        run: ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts || true
 
       # Step 5: Deploy to server
       - name: Deploy to Dev Server
         run: |
           ssh -p 22 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 '
-            # Create deployment folder if it does not exist
-            sudo mkdir -p /var/www/html/i11labs_webpage
-            sudo chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
+            # Use SUDO_PASSWORD for all sudo commands
+            echo "${{ secrets.SUDO_PASSWORD }}" | sudo -S mkdir -p /var/www/html/i11labs_webpage
+            echo "${{ secrets.SUDO_PASSWORD }}" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
 
             cd /var/www/html/i11labs_webpage
 
