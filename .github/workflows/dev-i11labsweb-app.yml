@@ -7,47 +7,82 @@ on:
 
 jobs:
   deploy:
-    name: Deploy to Prod
+    name: Deploy to Prod-i11labs-Server
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      # 1️⃣ Checkout repo
+      - name: Checkout repo
+        uses: actions/checkout@v3
 
-      - name: Setup SSH access
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      # 2️⃣ Install SSH and Git dependencies
+      - name: Install SSH dependencies
+        run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      - name: Deploy on i11labs webapp in prod server
+      # 3️⃣ Setup SSH key
+      - name: Setup SSH key
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
-          set -e
-          cd /home/${USER}
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p 22 -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
 
-          echo "Checking project folder"
-          if [ ! -d "i11labs_webpage" ]; then
-            echo "Cloning fresh repository via SSH..."
-            git clone  git@github.com:i11labs/i11labs_webpage.git
-          fi
+      # 4️⃣ Test SSH connection
+      - name: Test SSH connection
+        run: |
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} "echo 'SSH Connection successful'"
 
-          cd i11labs_webpage
-          echo "Pulling latest code via SSH"
-          git fetch origin main
-          git reset --hard origin/main
+      # 5️⃣ Deploy to server
+      - name: Deploy to Prod Server
+        env:
+          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
+          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
+        run: |
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
+            ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+            "export GITHUB_TOKEN=${GITHUB_TOKEN} SUDO_PASS=${SUDO_PASS} && bash -s" << 'EOF'
+              set -e
 
-          echo "Installing dependencies"
-          npm install --legacy-peer-deps
+              echo "Starting production deployment..."
 
-          echo "Building Next.js project"
-          npm run build
+              # Ensure deployment directory exists
+              echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
+              echo "$SUDO_PASS" | sudo -S chown -R $USER:$USER /var/www/html/i11labs_webpage
+              cd /var/www/html/i11labs_webpage
 
-          echo "Restarting PM2 process"
-          pm2 delete i11labs-prod || true
-          pm2 start npm --name "i11labs-prod" -- run start -- -p 3011
-          pm2 save
+              # Clone or pull repository using token
+              if [ ! -d ".git" ]; then
+                git clone -b main https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
+              else
+                git reset --hard
+                git clean -fd
+                git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git main
+              fi
 
-          echo "Deployment successful"
+              # Install dependencies and build
+              npm install
+              npm run build
+
+              # Serve static export using PM2
+              if ! command -v pm2 &>/dev/null; then
+                echo "$SUDO_PASS" | sudo -S npm install -g pm2
+              fi
+
+              pm2 delete i11labs-webpage 2>/dev/null || true
+              pm2 start "npx serve -s out -l 3011" --name i11labs-webpage
+              pm2 save
+              pm2 startup systemd -u $USER --hp /home/$USER 2>/dev/null || true
+
+              # PM2 logrotate setup
+              pm2 install pm2-logrotate --silent 2>/dev/null || true
+              pm2 set pm2-logrotate:max_size 10M
+              pm2 set pm2-logrotate:retain 14
+              pm2 set pm2-logrotate:compress true
+              pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
+              pm2 save
+
+              echo "Production deployment completed successfully."
+              pm2 list
           EOF
