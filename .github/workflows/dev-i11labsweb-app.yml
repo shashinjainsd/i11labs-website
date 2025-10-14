@@ -21,7 +21,7 @@ jobs:
 
       # Step 3: Setup SSH agent with private key
       - name: Add SSH key
-        uses: webfactory/ssh-agent@v0.8.3
+        uses: webfactory/ssh-agent@v0.8.1
         with:
           ssh-private-key: ${{ secrets.DEV_SERVER_SSH_KEY }}
 
