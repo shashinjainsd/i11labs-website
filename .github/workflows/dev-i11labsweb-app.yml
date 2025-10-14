@@ -7,79 +7,98 @@ on:
 
 jobs:
   deploy:
+    name: Deploy to Dev-i11labs-Server
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      # 1️⃣ Checkout repo (needed for workflow, not server)
+      - name: Checkout repo
+        uses: actions/checkout@v3
 
-      - name: Setup SSH Key
+      # 2️⃣ Install SSH and Git dependencies
+      - name: Install SSH dependencies
+        run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
+
+      # 3️⃣ Setup SSH key to connect to server
+      - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
           echo "${{ secrets.DEV_SERVER_SSH_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H 45.56.68.151 >> ~/.ssh/known_hosts
+          ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
 
+      # 4️⃣ Test SSH connection
+      - name: Test SSH connection
+        run: |
+          echo "Testing SSH connection..."
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 "echo 'SSH Connection successful'"
+
+      # 5️⃣ Deploy to Dev Server
       - name: Deploy to Dev Server
         env:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 << 'EOF'
-            set -e
-            echo "Starting deployment..."
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
+            vengaldevops@45.56.68.151 \
+            "export GITHUB_TOKEN=${GITHUB_TOKEN} SUDO_PASS=${SUDO_PASS} && bash -s" << 'EOF'
+              set -e
+              echo "Starting deployment..."
 
-            # Export GitHub token inside remote shell
-            export GITHUB_TOKEN="'"${GITHUB_TOKEN}"'"
+              # Create directory and set permissions
+              echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
+              echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
 
-            # Ensure deployment directory exists
-            echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
-            echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
-            cd /var/www/html/i11labs_webpage
+              cd /var/www/html/i11labs_webpage
 
-            # Clone or update repository
-            if [ ! -d ".git" ]; then
-              echo "Cloning repository..."
-              git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
-            else
-              echo "Pulling latest code..."
-              git reset --hard
-              git clean -fd
-              git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
-            fi
+              # Clone or update repo using HTTPS + GitHub token
+              if [ ! -d ".git" ]; then
+                echo "Cloning repository for first-time deployment..."
+                git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
+              else
+                echo "Updating existing repository..."
+                git reset --hard
+                git clean -fd
+                git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
+              fi
 
-            # Setup PNPM
-            export PNPM_HOME="$HOME/.local/share/pnpm"
-            export PATH="$PNPM_HOME:$PATH"
+              # Setup PNPM
+              export PNPM_HOME="$HOME/.local/share/pnpm"
+              export PATH="$PNPM_HOME:$PATH"
 
-            if ! command -v pnpm &>/dev/null; then
-              echo "Installing PNPM..."
-              curl -fsSL https://get.pnpm.io/install.sh | sh -
-              source ~/.bashrc
-            fi
+              if ! command -v pnpm &> /dev/null; then
+                echo "Installing PNPM..."
+                curl -fsSL https://get.pnpm.io/install.sh | sh -
+                source ~/.bashrc
+              fi
 
-            # PNPM caching for faster builds
-            export NODE_ENV=production
-            pnpm fetch
+              echo "Installing dependencies..."
+              pnpm install
 
-            echo "Installing dependencies..."
-            pnpm install --shamefully-hoist --prefer-frozen-lockfile || pnpm install
+              echo "Building Next.js static site..."
+              pnpm run build
+              pnpm exec next export
 
-            echo "Building Next.js static site..."
-            pnpm run build
-            pnpm exec next export
+              echo "Setting up PM2 to serve static site..."
+              if ! command -v pm2 &>/dev/null; then
+                echo "$SUDO_PASS" | sudo -S npm install -g pm2
+              fi
 
-            # Setup PM2 if missing
-            if ! command -v pm2 &>/dev/null; then
-              echo "$SUDO_PASS" | sudo -S npm install -g pm2
-            fi
+              pm2 delete i11labs_webpage 2>/dev/null || true
+              pm2 start "npx serve -s out -l 3033" --name i11labs_webpage
+              pm2 save
+              pm2 startup systemd -u vengaldevops --hp /home/vengaldevops || true
 
-            # Start static site with PM2
-            pm2 delete i11labs_webpage 2>/dev/null || true
-            pm2 start "npx serve -s out -l 3000" --name i11labs_webpage
-            pm2 save
-            pm2 startup systemd -u vengaldevops --hp /home/vengaldevops || true
+              # PM2 logrotate
+              pm2 install pm2-logrotate --silent 2>/dev/null || true
+              pm2 set pm2-logrotate:max_size 10M
+              pm2 set pm2-logrotate:retain 14
+              pm2 set pm2-logrotate:compress true
+              pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
+              pm2 save
 
-            echo "Deployment completed."
-            pm2 list
+              echo "Deployment completed successfully."
+              pm2 list
           EOF
