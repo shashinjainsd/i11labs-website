@@ -1,0 +1,61 @@
+name: Dev i11labs Deployment
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  deploy:
+    name: Deploy to Dev-i11labs-Server
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout repo
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      # Step 2: Install SSH and Git
+      - name: Install SSH & Git
+        run: sudo apt-get update && sudo apt-get install -y openssh-client git
+
+      # Step 3: Setup SSH agent with private key
+      - name: Add SSH key
+        uses: webfactory/ssh-agent@v0.8.3
+        with:
+          ssh-private-key: ${{ secrets.DEV_SERVER_SSH_KEY }}
+
+      # Step 4: Deploy to server, install PNPM, install deps, build, and restart PM2
+      - name: Deploy to Dev Server
+        run: |
+          ssh -p 8866 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151
+            # Create deployment folder if it does not exist
+            sudo mkdir -p /var/www/html/i11labs_webpage
+            sudo chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
+
+            cd /var/www/html/i11labs_webpage
+
+            # Clone repo if first-time deployment, else pull latest updates
+            if [ ! -d ".git" ]; then
+              git clone -b dev git@github.com:i11labs/i11labs_webpage.git .
+            else
+              git reset --hard
+              git clean -fd
+              git pull origin dev
+            fi
+
+            # Install PNPM if not already installed
+            if ! command -v pnpm &> /dev/null; then
+              curl -fsSL https://get.pnpm.io/install.sh | sh -
+              export PATH=$HOME/.local/share/pnpm:$PATH
+            fi
+
+            # Install dependencies using PNPM
+            pnpm install
+
+            # Build project (adjust if your build script is different)
+            pnpm run build
+
+            # Restart PM2 process
+            pm2 restart server || pm2 start server.js --name server
+          '
