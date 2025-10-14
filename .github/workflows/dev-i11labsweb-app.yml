@@ -25,7 +25,7 @@ jobs:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 /bin/bash << 'EOF'
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 /bin/bash <<EOF
             set -e
             echo "Starting deployment..."
 
@@ -43,8 +43,8 @@ jobs:
               git pull https://${GITHUB_TOKEN}@github.com/i11labs/i11labs_webpage.git dev
             fi
 
-            export PNPM_HOME="$HOME/.local/share/pnpm"
-            export PATH="$PNPM_HOME:$PATH"
+            export PNPM_HOME="\$HOME/.local/share/pnpm"
+            export PATH="\$PNPM_HOME:\$PATH"
 
             if ! command -v pnpm &>/dev/null; then
               echo "Installing PNPM..."
@@ -69,6 +69,6 @@ jobs:
             pm2 save
             pm2 startup systemd -u vengaldevops --hp /home/vengaldevops || true
 
-            echo "Deployment completed successfully."
+            echo "Deployment successful!"
             pm2 status
           EOF
