@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1️⃣ Checkout repo (needed for workflow, not server)
+      # 1️⃣ Checkout repo
       - name: Checkout repo
         uses: actions/checkout@v3
 
@@ -19,7 +19,7 @@ jobs:
       - name: Install SSH dependencies
         run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      # 3️⃣ Setup SSH key to connect to server
+      # 3️⃣ Setup SSH key
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
@@ -32,10 +32,9 @@ jobs:
       # 4️⃣ Test SSH connection
       - name: Test SSH connection
         run: |
-          echo "Testing SSH connection..."
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 "echo 'SSH Connection successful'"
 
-      # 5️⃣ Deploy to Dev Server
+      # 5️⃣ Deploy to server
       - name: Deploy to Dev Server
         env:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
@@ -45,20 +44,18 @@ jobs:
             vengaldevops@45.56.68.151 \
             "export GITHUB_TOKEN=${GITHUB_TOKEN} SUDO_PASS=${SUDO_PASS} && bash -s" << 'EOF'
               set -e
+
               echo "Starting deployment..."
 
-              # Create directory and set permissions
+              # Ensure deployment directory exists
               echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
               echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
-
               cd /var/www/html/i11labs_webpage
 
-              # Clone or update repo using HTTPS + GitHub token
+              # Clone or pull repository
               if [ ! -d ".git" ]; then
-                echo "Cloning repository for first-time deployment..."
                 git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
               else
-                echo "Updating existing repository..."
                 git reset --hard
                 git clean -fd
                 git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
@@ -67,31 +64,28 @@ jobs:
               # Setup PNPM
               export PNPM_HOME="$HOME/.local/share/pnpm"
               export PATH="$PNPM_HOME:$PATH"
-
-              if ! command -v pnpm &> /dev/null; then
-                echo "Installing PNPM..."
+              if ! command -v pnpm &>/dev/null; then
                 curl -fsSL https://get.pnpm.io/install.sh | sh -
                 source ~/.bashrc
               fi
 
-              echo "Installing dependencies..."
+              # Install dependencies with caching
               pnpm install
 
-              echo "Building Next.js static site..."
+              # Build Next.js static site
               pnpm run build
-              pnpm exec next export
 
-              echo "Setting up PM2 to serve static site..."
+              # Serve static export using PM2
               if ! command -v pm2 &>/dev/null; then
                 echo "$SUDO_PASS" | sudo -S npm install -g pm2
               fi
 
               pm2 delete i11labs_webpage 2>/dev/null || true
-              pm2 start "npx serve -s out -l 3033" --name i11labs_webpage
+              pm2 start "npx serve -s out -l 3000" --name i11labs_webpage
               pm2 save
-              pm2 startup systemd -u vengaldevops --hp /home/vengaldevops || true
+              pm2 startup systemd -u vengaldevops --hp /home/vengaldevops 2>/dev/null || true
 
-              # PM2 logrotate
+              # PM2 logrotate setup
               pm2 install pm2-logrotate --silent 2>/dev/null || true
               pm2 set pm2-logrotate:max_size 10M
               pm2 set pm2-logrotate:retain 14
