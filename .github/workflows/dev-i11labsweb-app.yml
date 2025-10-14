@@ -27,17 +27,19 @@ jobs:
 
       # Step 4: Add server to known_hosts
       - name: Add server to known_hosts
-        run: ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts || true
+        run: ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts
 
       # Step 5: Deploy to server using SUDO_PASSWORD
       - name: Deploy to Dev Server
         env:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
         run: |
-          ssh -p 22 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 bash -s <<'ENDSSH'
+          ssh -p 22 -o StrictHostKeyChecking=no vengaldevops@45.56.68.151 /bin/bash << 'EOF'
+            set -e  # Exit on error
+            
             # Use SUDO_PASS for all sudo commands
-            sudo -S -p "" mkdir -p /var/www/html/i11labs_webpage <<< "$SUDO_PASS"
-            sudo -S -p "" chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage <<< "$SUDO_PASS"
+            echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
+            echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
 
             cd /var/www/html/i11labs_webpage
 
@@ -50,10 +52,15 @@ jobs:
               git pull origin dev
             fi
 
+            # Setup PNPM environment
+            export PNPM_HOME="$HOME/.local/share/pnpm"
+            export PATH="$PNPM_HOME:$PATH"
+            
             # Install PNPM if not installed
             if ! command -v pnpm &> /dev/null; then
               curl -fsSL https://get.pnpm.io/install.sh | sh -
-              export PATH=$HOME/.local/share/pnpm:$PATH
+              # Reload profile to make pnpm available
+              source ~/.bashrc 2>/dev/null || true
             fi
 
             # Install dependencies and build
@@ -63,12 +70,14 @@ jobs:
             # Restart PM2 process (or start if not running)
             pm2 restart server || pm2 start server.js --name server
 
-            # Enable PM2 startup on system reboot
-            pm2 startup systemd -u vengaldevops --hp /home/vengaldevops
+            # Enable PM2 startup on system reboot (only if not already set up)
+            pm2 startup systemd -u vengaldevops --hp /home/vengaldevops 2>/dev/null || true
             pm2 save
 
-            # Install PM2 log rotate module
-            pm2 install pm2-logrotate
+            # Install PM2 log rotate module if not installed
+            if ! pm2 list | grep -q "pm2-logrotate"; then
+              pm2 install pm2-logrotate
+            fi
 
             # Configure log rotation
             pm2 set pm2-logrotate:max_size 10M
@@ -76,3 +85,6 @@ jobs:
             pm2 set pm2-logrotate:compress true
             pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
             pm2 save
+            
+            echo "✅ Deployment completed successfully!"
+          EOF
