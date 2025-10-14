@@ -21,10 +21,10 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          # Add the private key
+          # Add the private key for server SSH
           echo "${{ secrets.DEV_SERVER_SSH_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          # Add known_hosts
+          # Add server to known_hosts
           ssh-keyscan -p 22 -H 45.56.68.151 >> ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
@@ -36,26 +36,27 @@ jobs:
       - name: Deploy to Dev Server
         env:
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
         run: |
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa vengaldevops@45.56.68.151 /bin/bash << 'EOF'
             set -e
             echo "Starting deployment..."
-            
+
             # Create directory and set permissions
             echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
             echo "$SUDO_PASS" | sudo -S chown -R vengaldevops:vengaldevops /var/www/html/i11labs_webpage
 
             cd /var/www/html/i11labs_webpage
 
-            # Clone or update repo
+            # Clone or update repo using HTTPS + GitHub token
             if [ ! -d ".git" ]; then
               echo "Cloning repository for first-time deployment..."
-              git clone -b dev https://github.com/i11labs/i11labs_webpage.git .
+              git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
             else
               echo "Updating existing repository..."
               git reset --hard
               git clean -fd
-              git pull origin dev
+              git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
             fi
 
             # Setup PNPM
@@ -75,23 +76,18 @@ jobs:
             pnpm run build
 
             echo "Setting up PM2..."
-            # Restart or start PM2 process
             pm2 delete server 2>/dev/null || true
             pm2 start server.js --name server
-
-            # Setup PM2 startup
             pm2 startup systemd -u vengaldevops --hp /home/vengaldevops 2>/dev/null || true
             pm2 save
 
-            # Setup log rotation
             pm2 install pm2-logrotate --silent 2>/dev/null || true
             pm2 set pm2-logrotate:max_size 10M
             pm2 set pm2-logrotate:retain 14
             pm2 set pm2-logrotate:compress true
             pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
             pm2 save
-            
+
             echo "Deployment completed successfully!"
-            echo "PM2 status:"
             pm2 status
           EOF
