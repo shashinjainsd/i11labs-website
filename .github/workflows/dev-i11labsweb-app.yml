@@ -1,40 +1,40 @@
-name: Deploy i11labs Webpage to Prod Server
+name: Deploy i11labs Webpage to Dev Server
 
 on:
   push:
     branches:
-      - main
+      - dev
 
 jobs:
   deploy:
-    name: Deploy to Prod
+    name: Deploy to Dev
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: dev
 
       - name: Setup SSH access
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      - name: Deploy on i11labs webapp in prod server
+      - name: Deploy on i11labs webapp in dev server
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
           set -e
           cd /home/${USER}
 
-          echo "Checking project folder"
-          if [ ! -d "i11labs_webpage" ]; then
-            echo "Cloning fresh repository via SSH..."
-            git clone  git@github.com:i11labs/i11labs_webpage.git
+          echo "Checking dev project folder"
+          if [ ! -d "i11labs_webpage_dev" ]; then
+            echo "Cloning fresh repository for dev via SSH..."
+            git clone git@github.com:i11labs/i11labs_webpage.git i11labs_webpage_dev
           fi
 
-          cd i11labs_webpage
-          echo "Pulling latest code via SSH"
+          cd i11labs_webpage_dev
+          echo "Pulling latest code from dev branch"
           git fetch origin dev
           git reset --hard origin/dev
 
@@ -44,10 +44,10 @@ jobs:
           echo "Building Next.js project"
           npm run build
 
-          echo "Restarting PM2 process"
-          pm2 delete i11labs-prod || true
-          pm2 start npm --name "i11labs-prod" -- run start -- -p 3011
+          echo "Restarting PM2 process on port 3021"
+          pm2 delete i11labs-dev || true
+          pm2 start npm --name "i11labs-dev" -- run start -- -p 3021
           pm2 save
 
-          echo "Deployment successful"
+          echo "Deployment to Dev Server successful"
           EOF
