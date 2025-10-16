@@ -27,27 +27,42 @@ jobs:
           set -e
           cd /home/${USER}
 
-          echo "Checking dev project folder"
-          if [ ! -d "i11labs_webpage_dev" ]; then
-            echo "Cloning fresh repository for dev via SSH..."
+          echo "===== Checking Node.js installation ====="
+          if ! command -v node >/dev/null 2>&1; then
+            echo "Node.js not found. Installing..."
+            curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+            sudo apt-get install -y nodejs
+          fi
+
+          echo "===== Checking PM2 installation ====="
+          if ! command -v pm2 >/dev/null 2>&1; then
+            echo "PM2 not found. Installing globally..."
+            sudo npm install -g pm2
+          fi
+
+          echo "===== Checking dev project folder ====="
+          if [ ! -d "i11labs_webpage_dev/.git" ]; then
+            echo "Folder missing or invalid git repo. Recloning fresh repository..."
+            rm -rf i11labs_webpage_dev
             git clone git@github.com:i11labs/i11labs_webpage.git i11labs_webpage_dev
           fi
 
           cd i11labs_webpage_dev
-          echo "Pulling latest code from dev branch"
+
+          echo "===== Pulling latest code from dev branch ====="
           git fetch origin dev
           git reset --hard origin/dev
 
-          echo "Installing dependencies"
+          echo "===== Installing dependencies ====="
           npm install --legacy-peer-deps
 
-          echo "Building Next.js project"
+          echo "===== Building Next.js project ====="
           npm run build
 
-          echo "Restarting PM2 process on port 3021"
+          echo "===== Restarting PM2 process on port 3021 ====="
           pm2 delete i11labs-dev || true
           pm2 start npm --name "i11labs-dev" -- run start -- -p 3021
           pm2 save
 
-          echo "Deployment to Dev Server successful"
+          echo "===== Deployment to Dev Server successful ====="
           EOF
