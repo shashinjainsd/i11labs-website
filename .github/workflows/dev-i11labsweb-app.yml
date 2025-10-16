@@ -79,13 +79,9 @@ jobs:
 
               # npm audit for vulnerabilities
               echo "Running npm audit..."
-              npm audit --audit-level=moderate || true
+              npm audit fix --force || true
 
-              # Trivy filesystem scan
-              if ! command -v trivy &>/dev/null; then
-                wget https://github.com/aquasecurity/trivy/releases/latest/download/trivy_0.44.0_Linux-64bit.deb
-                sudo dpkg -i trivy_0.44.0_Linux-64bit.deb
-              fi
+              # Trivy filesystem scan (using installed 0.67.2)
               echo "Running Trivy filesystem scan..."
               trivy fs --exit-code 1 --severity CRITICAL,HIGH /var/www/html/i11labs_webpage_dev || echo "Trivy scan completed"
 
