@@ -15,11 +15,11 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      # 2. Install dependencies
+      # 2. Install system dependencies (skip Docker, already installed)
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y openssh-client git curl wget docker.io
+          sudo apt-get install -y openssh-client git curl wget
 
       # 3. Setup SSH key
       - name: Setup SSH key
@@ -38,7 +38,7 @@ jobs:
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             "echo 'SSH Connection successful'"
 
-      # 5. Deploy & Security Scan (Filesystem & Docker Image)
+      # 5. Deploy & Security Scan (Filesystem + Docker Image)
       - name: Deploy & Security Scan
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
