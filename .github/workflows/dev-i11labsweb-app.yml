@@ -75,13 +75,17 @@ jobs:
                 npm install -g eslint
               fi
               echo "Running ESLint checks..."
-              npx eslint . --ext .js,.jsx,.ts,.tsx || true
+              npx eslint . --ext .js,.jsx,.ts,.tsx || echo "ESLint checks completed"
 
               # npm audit for vulnerabilities
               echo "Running npm audit..."
-              npm audit fix --force || true
+              npm audit --audit-level=moderate || echo "npm audit completed"
 
-              # Trivy filesystem scan (using installed 0.67.2)
+              # Trivy filesystem scan
+              if ! command -v trivy &>/dev/null; then
+                wget https://github.com/aquasecurity/trivy/releases/download/v0.67.2/trivy_0.67.2_Linux-64bit.deb
+                sudo dpkg -i trivy_0.67.2_Linux-64bit.deb
+              fi
               echo "Running Trivy filesystem scan..."
               trivy fs --exit-code 1 --severity CRITICAL,HIGH /var/www/html/i11labs_webpage_dev || echo "Trivy scan completed"
 
@@ -93,6 +97,10 @@ jobs:
               fi
 
               # Secret scanning with truffleHog
+              if ! command -v pip3 &>/dev/null; then
+                echo "$SUDO_PASS" | sudo -S apt-get update
+                echo "$SUDO_PASS" | sudo -S apt-get install -y python3-pip
+              fi
               if ! command -v trufflehog &>/dev/null; then
                 pip3 install truffleHog
               fi
