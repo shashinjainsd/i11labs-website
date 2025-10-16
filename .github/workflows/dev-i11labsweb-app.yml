@@ -7,62 +7,82 @@ on:
 
 jobs:
   deploy:
-    name: Deploy to Dev
+    name: Deploy to Dev-i11labs-Server
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: dev
+      # 1. Checkout repo
+      - name: Checkout repo
+        uses: actions/checkout@v3
 
-      - name: Setup SSH access
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      # 2. Install SSH and Git dependencies
+      - name: Install SSH dependencies
+        run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      - name: Deploy on i11labs webapp in dev server
+      # 3. Setup SSH key
+      - name: Setup SSH key
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
-          set -e
-          cd /home/${USER}
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p 22 -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
 
-          echo "===== Checking Node.js installation ====="
-          if ! command -v node >/dev/null 2>&1; then
-            echo "Node.js not found. Installing..."
-            curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-            sudo apt-get install -y nodejs
-          fi
+      # 4. Test SSH connection
+      - name: Test SSH connection
+        run: |
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} "echo 'SSH Connection successful'"
 
-          echo "===== Checking PM2 installation ====="
-          if ! command -v pm2 >/dev/null 2>&1; then
-            echo "PM2 not found. Installing globally..."
-            sudo npm install -g pm2
-          fi
+      # 5. Deploy to Dev Server
+      - name: Deploy to Dev Server
+        env:
+          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
+          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
+        run: |
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
+            ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+            "export GITHUB_TOKEN=${GITHUB_TOKEN} SUDO_PASS=${SUDO_PASS} && bash -s" << 'EOF'
+              set -e
 
-          echo "===== Checking dev project folder ====="
-          if [ ! -d "i11labs_webpage_dev/.git" ]; then
-            echo "Folder missing or invalid git repo. Recloning fresh repository..."
-            rm -rf i11labs_webpage_dev
-            git clone git@github.com:i11labs/i11labs_webpage.git i11labs_webpage_dev
-          fi
+              echo "Starting Dev deployment..."
 
-          cd i11labs_webpage_dev
+              # Ensure deployment directory exists
+              echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage_dev
+              echo "$SUDO_PASS" | sudo -S chown -R $USER:$USER /var/www/html/i11labs_webpage_dev
+              cd /var/www/html/i11labs_webpage_dev
 
-          echo "===== Pulling latest code from dev branch ====="
-          git fetch origin dev
-          git reset --hard origin/dev
+              # Clone or pull repository using token
+              if [ ! -d ".git" ]; then
+                git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
+              else
+                git reset --hard
+                git clean -fd
+                git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
+              fi
 
-          echo "===== Installing dependencies ====="
-          npm install --legacy-peer-deps
+              # Install dependencies and build
+              npm install --legacy-peer-deps
+              npm run build
 
-          echo "===== Building Next.js project ====="
-          npm run build
+              # Serve the app with PM2 on a different port (3021 for dev)
+              if ! command -v pm2 &>/dev/null; then
+                echo "$SUDO_PASS" | sudo -S npm install -g pm2
+              fi
 
-          echo "===== Restarting PM2 process on port 3021 ====="
-          pm2 delete i11labs-dev || true
-          pm2 start npm --name "i11labs-dev" -- run start -- -p 3021
-          pm2 save
+              pm2 delete i11labs-webpage-dev 2>/dev/null || true
+              pm2 start "npx serve -s out -l 3021" --name i11labs-webpage-dev
+              pm2 save
+              pm2 startup systemd -u $USER --hp /home/$USER 2>/dev/null || true
 
-          echo "===== Deployment to Dev Server successful ====="
+              # PM2 logrotate setup
+              pm2 install pm2-logrotate --silent 2>/dev/null || true
+              pm2 set pm2-logrotate:max_size 10M
+              pm2 set pm2-logrotate:retain 14
+              pm2 set pm2-logrotate:compress true
+              pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
+              pm2 save
+
+              echo "Dev deployment completed successfully."
+              pm2 list
           EOF
