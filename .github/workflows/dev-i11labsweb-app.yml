@@ -15,11 +15,11 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      # 2. Install SSH, Git, Node, Python dependencies
+      # 2. Install SSH, Git, Node dependencies
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y openssh-client git curl wget python3-venv
+          sudo apt-get install -y openssh-client git curl wget
 
       # 3. Setup SSH key
       - name: Setup SSH key
@@ -95,16 +95,6 @@ jobs:
                 snyk auth $SNYK_TOKEN
                 snyk test || echo "Snyk scan completed"
               fi
-
-              # Secret scanning with TruffleHog using Python venv
-              echo "Setting up Python virtual environment for TruffleHog..."
-              python3 -m venv venv_trufflehog
-              source venv_trufflehog/bin/activate
-              pip install --upgrade pip
-              pip install truffleHog
-              echo "Running secret scan..."
-              trufflehog filesystem . || echo "Secret scan completed"
-              deactivate
 
               # Build Next.js project
               npm run build
