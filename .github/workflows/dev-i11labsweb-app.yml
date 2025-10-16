@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      # 2. Install system dependencies (skip Docker, already installed)
+      # 2. Install dependencies
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -38,7 +38,7 @@ jobs:
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             "echo 'SSH Connection successful'"
 
-      # 5. Deploy & Security Scan (Filesystem + Docker Image)
+      # 5. Deploy & Security Scan (Filesystem only)
       - name: Deploy & Security Scan
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
@@ -98,13 +98,6 @@ jobs:
               # Build Next.js project
               npm run build
 
-              # Build Docker image for dev
-              docker build -t i11labs-webpage-dev .
-
-              # Trivy Docker image scan
-              echo "Running Trivy Docker image scan..."
-              trivy image --exit-code 1 --severity CRITICAL,HIGH i11labs-webpage-dev || echo "Trivy Docker image scan completed"
-
               # Serve the app with PM2 on port 3021
               if ! command -v pm2 &>/dev/null; then
                 echo "$SUDO_PASS" | sudo -S npm install -g pm2
@@ -125,6 +118,6 @@ jobs:
               pm2 set pm2-logrotate:rotateModule true
               pm2 save
 
-              echo "Dev deployment completed successfully with security scans and Docker image scanning."
+              echo "Dev deployment completed successfully with filesystem security scans."
               pm2 list
           EOF
