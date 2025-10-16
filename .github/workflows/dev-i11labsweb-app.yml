@@ -62,7 +62,7 @@ jobs:
               fi
 
               # Install dependencies and build
-              npm install --legacy-peer-deps
+              npm install 
               npm run build
 
               # Serve the app with PM2 on a different port (3021 for dev)
