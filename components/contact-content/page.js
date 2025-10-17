@@ -867,49 +867,44 @@ const Contact = () => {
       message: "",
     },
     validationSchema,
-    onSubmit: async (values, { resetForm }) => {
-    setIsSubmitting(true);
-    try {
-      console.log("🔄 Form submission started:", values);
-      
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(values),
-      });
-
-      const responseText = await response.text();
-      console.log("📨 Raw API response:", responseText);
-      
-      let res;
+    onSubmit: async (values) => {
+      setIsSubmitting(true);
       try {
-        res = JSON.parse(responseText);
-      } catch (parseError) {
-        console.error("❌ Failed to parse API response:", parseError);
-        throw new Error('Invalid response from server');
-      }
+        console.log("Submitting form:", values);
+        
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(values),
+        });
 
-      console.log("📋 Parsed API response:", res);
+        // Check if response is ok
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
 
-      if (res.status === "Ok") {
-        console.log("✅ Form submitted successfully");
-        resetForm();
-        document.getElementById("contactform").reset();
-        router.push("/contact-thank");
-      } else {
-        console.error("❌ API returned error:", res.message);
-        alert(res.message || "Failed to send message. Please try again.");
+        const res = await response.json();
+        console.log("API Response:", res);
+
+        if (res.status === "Ok" || res.message === "Email sent successfully") {
+          document.getElementById("contactform").reset();
+          formik.resetForm();
+          console.log("Form submitted successfully");
+          router.push("/contact-thank");
+        } else {
+          console.error("Email sending failed:", res.message);
+          alert("Failed to send message. Please try again.");
+        }
+      } catch (error) {
+        console.error("Form submission error:", error);
+        alert("An error occurred. Please try again or contact us directly.");
+      } finally {
+        setIsSubmitting(false);
       }
-    } catch (error) {
-      console.error("💥 Form submission error:", error);
-      alert("An error occurred. Please check console for details or contact us directly.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  },
-});
+    },
+  });
 
   return (
     <>
