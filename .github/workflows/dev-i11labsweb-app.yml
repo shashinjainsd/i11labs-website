@@ -9,6 +9,7 @@ jobs:
   deploy:
     name: Deploy to Dev-i11labs-Server
     runs-on: ubuntu-latest
+    environment: dev  # environment where your secrets are configured
 
     steps:
       # 1. Checkout repo
@@ -38,18 +39,28 @@ jobs:
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             "echo 'SSH Connection successful'"
 
-      # 5. Deploy & Security Scan (Filesystem only)
+      # 5. Deploy & Security Scan
       - name: Deploy & Security Scan
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
           SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+          # Email environment variables
+          SMTP_USER: ${{ secrets.I11LABSMAILUSER }}
+          SMTP_PASS: ${{ secrets.I11LABSMAILPASS }}
         run: |
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
-            "export GITHUB_TOKEN=${GITHUB_TOKEN} SUDO_PASS=${SUDO_PASS} SNYK_TOKEN=${SNYK_TOKEN} && bash -s" << 'EOF'
+            "export \
+              GITHUB_TOKEN=${GITHUB_TOKEN} \
+              SUDO_PASS=${SUDO_PASS} \
+              SNYK_TOKEN=${SNYK_TOKEN} \
+              SMTP_USER=${SMTP_USER} \
+              SMTP_PASS=${SMTP_PASS} && bash -s" << 'EOF'
+              
               set -e
-              echo "Starting Dev deployment with security scans..."
+              echo "Starting Dev deployment with email secrets configured"
 
               # Ensure deployment directory exists
               echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage_dev
@@ -73,11 +84,11 @@ jobs:
               if ! command -v eslint &>/dev/null; then
                 npm install -g eslint
               fi
-              echo "Running ESLint checks..."
+              echo "Running ESLint checks"
               npx eslint . --ext .js,.jsx,.ts,.tsx || true
 
               # npm audit for vulnerabilities
-              echo "Running npm audit..."
+              echo "Running npm audit"
               npm audit --audit-level=moderate || true
 
               # Trivy filesystem scan
@@ -85,7 +96,7 @@ jobs:
                 wget https://github.com/aquasecurity/trivy/releases/download/v0.67.2/trivy_0.67.2_Linux-64bit.deb
                 sudo dpkg -i trivy_0.67.2_Linux-64bit.deb
               fi
-              echo "Running Trivy filesystem scan..."
+              echo "Running Trivy filesystem scan"
               trivy fs --exit-code 1 --severity CRITICAL,HIGH /var/www/html/i11labs_webpage_dev || echo "Trivy FS scan completed"
 
               # Snyk test
@@ -118,6 +129,6 @@ jobs:
               pm2 set pm2-logrotate:rotateModule true
               pm2 save
 
-              echo "Dev deployment completed successfully with filesystem security scans."
+              echo "Dev deployment completed successfully with email environment variables"
               pm2 list
           EOF
