@@ -3,71 +3,74 @@ name: Deploy i11labs Webpage to Dev Server
 on:
   push:
     branches:
-      - dev
+      - dev  # Trigger workflow only when dev branch is pushed
 
 jobs:
   deploy:
     name: Deploy to Dev-i11labs-Server
     runs-on: ubuntu-latest
-    environment: dev  # environment where your secrets are configured
+    environment: dev  # environment secrets (GMAIL_USER & GMAIL_PASS) are configured here
 
     steps:
-      # 1. Checkout repo
+      # Step 1: Checkout the repository
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      # 2. Install dependencies
+      # Step 2: Install required dependencies on the runner
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y openssh-client git curl wget
 
-      # 3. Setup SSH key
+      # Step 3: Setup SSH key for remote server access
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
+          # Add server to known hosts to avoid prompt
           ssh-keyscan -p 22 -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-      # 4. Test SSH connection
+      # Step 4: Test SSH connection to server
       - name: Test SSH connection
         run: |
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             "echo 'SSH Connection successful'"
 
-      # 5. Deploy & Security Scan
+      # Step 5: Deploy the app and setup environment variables for email
       - name: Deploy & Security Scan
         env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
-          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-
-          # Email environment variables
-          SMTP_USER: ${{ secrets.I11LABSMAILUSER }}
-          SMTP_PASS: ${{ secrets.I11LABSMAILPASS }}
+          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}  # Token to pull private repo
+          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }} # Password for sudo commands
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}   # Snyk security scanning token
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}   # Gmail username
+          GMAIL_PASS: ${{ secrets.GMAIL_PASS }}   # Gmail password
         run: |
+          # Connect to the remote server via SSH and run deployment commands
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             "export \
               GITHUB_TOKEN=${GITHUB_TOKEN} \
               SUDO_PASS=${SUDO_PASS} \
               SNYK_TOKEN=${SNYK_TOKEN} \
-              SMTP_USER=${SMTP_USER} \
-              SMTP_PASS=${SMTP_PASS} && bash -s" << 'EOF'
-              
-              set -e
-              echo "Starting Dev deployment with email secrets configured"
+              GMAIL_USER=${GMAIL_USER} \
+              GMAIL_PASS=${GMAIL_PASS} && bash -s" << 'EOF'
 
-              # Ensure deployment directory exists
+              set -e
+
+              # Create deployment directory if it does not exist
               echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage_dev
               echo "$SUDO_PASS" | sudo -S chown -R $USER:$USER /var/www/html/i11labs_webpage_dev
               cd /var/www/html/i11labs_webpage_dev
 
-              # Clone or pull repository
+              # Create .env file automatically with Gmail credentials
+              echo "GMAIL_USER=$GMAIL_USER" > .env
+              echo "GMAIL_PASS=$GMAIL_PASS" >> .env
+
+              # Clone repository if not already cloned, otherwise pull latest changes
               if [ ! -d ".git" ]; then
                 git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
               else
@@ -76,40 +79,37 @@ jobs:
                 git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
               fi
 
-              # Install Node dependencies
+              # Install Node.js dependencies
               npm install --legacy-peer-deps
               npm install @emotion/react --legacy-peer-deps
 
-              # ESLint static analysis
+              # Run ESLint static code analysis
               if ! command -v eslint &>/dev/null; then
                 npm install -g eslint
               fi
-              echo "Running ESLint checks"
               npx eslint . --ext .js,.jsx,.ts,.tsx || true
 
-              # npm audit for vulnerabilities
-              echo "Running npm audit"
+              # Run npm audit to check for vulnerabilities
               npm audit --audit-level=moderate || true
 
-              # Trivy filesystem scan
+              # Install Trivy for filesystem security scan if not present
               if ! command -v trivy &>/dev/null; then
                 wget https://github.com/aquasecurity/trivy/releases/download/v0.67.2/trivy_0.67.2_Linux-64bit.deb
                 sudo dpkg -i trivy_0.67.2_Linux-64bit.deb
               fi
-              echo "Running Trivy filesystem scan"
-              trivy fs --exit-code 1 --severity CRITICAL,HIGH /var/www/html/i11labs_webpage_dev || echo "Trivy FS scan completed"
+              trivy fs --exit-code 1 --severity CRITICAL,HIGH /var/www/html/i11labs_webpage_dev || true
 
-              # Snyk test
+              # Run Snyk scan if token is provided
               if [ ! -z "$SNYK_TOKEN" ]; then
                 npm install -g snyk
                 snyk auth $SNYK_TOKEN
-                snyk test || echo "Snyk scan completed"
+                snyk test || true
               fi
 
               # Build Next.js project
               npm run build
 
-              # Serve the app with PM2 on port 3021
+              # Start app using PM2 on port 3021
               if ! command -v pm2 &>/dev/null; then
                 echo "$SUDO_PASS" | sudo -S npm install -g pm2
               fi
@@ -118,7 +118,7 @@ jobs:
               pm2 save
               pm2 startup systemd -u $USER --hp /home/$USER 2>/dev/null || true
 
-              # PM2 logrotate
+              # Configure PM2 log rotation
               pm2 install pm2-logrotate --silent 2>/dev/null || true
               pm2 set pm2-logrotate:max_size 10M
               pm2 set pm2-logrotate:retain 14
@@ -129,6 +129,6 @@ jobs:
               pm2 set pm2-logrotate:rotateModule true
               pm2 save
 
-              echo "Dev deployment completed successfully with email environment variables"
+              # List running PM2 processes
               pm2 list
           EOF
