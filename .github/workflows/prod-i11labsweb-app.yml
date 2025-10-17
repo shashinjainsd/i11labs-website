@@ -11,15 +11,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1️⃣ Checkout repo
-      - name: Checkout repo
+      # 1. Checkout repository
+      - name: Checkout repository
         uses: actions/checkout@v3
 
-      # 2️⃣ Install SSH and Git dependencies
+      # 2. Install SSH and Git dependencies
       - name: Install SSH dependencies
         run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
 
-      # 3️⃣ Setup SSH key
+      # 3. Setup SSH key
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
@@ -29,12 +29,12 @@ jobs:
           ssh-keyscan -p 22 -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-      # 4️⃣ Test SSH connection
+      # 4. Test SSH connection
       - name: Test SSH connection
         run: |
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} "echo 'SSH Connection successful'"
 
-      # 5️⃣ Deploy to server
+      # 5. Deploy to production server
       - name: Deploy to Prod Server
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
@@ -82,6 +82,13 @@ jobs:
               pm2 set pm2-logrotate:compress true
               pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
               pm2 save
+
+              # Test and reload Nginx
+              echo "Testing Nginx configuration..."
+              echo "$SUDO_PASS" | sudo -S nginx -t
+
+              echo "Reloading Nginx..."
+              echo "$SUDO_PASS" | sudo -S systemctl reload nginx
 
               echo "Production deployment completed successfully."
               pm2 list
