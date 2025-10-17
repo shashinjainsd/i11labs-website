@@ -1,0 +1,123 @@
+name: Deploy i11labs Webpage to Dev Server
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  deploy:
+    name: Deploy to Dev-i11labs-Server
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repo
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      # 2. Install dependencies
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openssh-client git curl wget
+
+      # 3. Setup SSH key
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p 22 -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      # 4. Test SSH connection
+      - name: Test SSH connection
+        run: |
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
+            ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+            "echo 'SSH Connection successful'"
+
+      # 5. Deploy & Security Scan (Filesystem only)
+      - name: Deploy & Security Scan
+        env:
+          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
+          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
+            ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+            "export GITHUB_TOKEN=${GITHUB_TOKEN} SUDO_PASS=${SUDO_PASS} SNYK_TOKEN=${SNYK_TOKEN} && bash -s" << 'EOF'
+              set -e
+              echo "Starting Dev deployment with security scans..."
+
+              # Ensure deployment directory exists
+              echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage_dev
+              echo "$SUDO_PASS" | sudo -S chown -R $USER:$USER /var/www/html/i11labs_webpage_dev
+              cd /var/www/html/i11labs_webpage_dev
+
+              # Clone or pull repository
+              if [ ! -d ".git" ]; then
+                git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
+              else
+                git reset --hard
+                git clean -fd
+                git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
+              fi
+
+              # Install Node dependencies
+              npm install --legacy-peer-deps
+              npm install @emotion/react --legacy-peer-deps
+
+              # ESLint static analysis
+              if ! command -v eslint &>/dev/null; then
+                npm install -g eslint
+              fi
+              echo "Running ESLint checks..."
+              npx eslint . --ext .js,.jsx,.ts,.tsx || true
+
+              # npm audit for vulnerabilities
+              echo "Running npm audit..."
+              npm audit --audit-level=moderate || true
+
+              # Trivy filesystem scan
+              if ! command -v trivy &>/dev/null; then
+                wget https://github.com/aquasecurity/trivy/releases/download/v0.67.2/trivy_0.67.2_Linux-64bit.deb
+                sudo dpkg -i trivy_0.67.2_Linux-64bit.deb
+              fi
+              echo "Running Trivy filesystem scan..."
+              trivy fs --exit-code 1 --severity CRITICAL,HIGH /var/www/html/i11labs_webpage_dev || echo "Trivy FS scan completed"
+
+              # Snyk test
+              if [ ! -z "$SNYK_TOKEN" ]; then
+                npm install -g snyk
+                snyk auth $SNYK_TOKEN
+                snyk test || echo "Snyk scan completed"
+              fi
+
+              # Build Next.js project
+              npm run build
+
+              # Serve the app with PM2 on port 3021
+              if ! command -v pm2 &>/dev/null; then
+                echo "$SUDO_PASS" | sudo -S npm install -g pm2
+              fi
+              pm2 delete i11labs-webpage-dev 2>/dev/null || true
+              pm2 start "npx serve -s out -l 3021" --name i11labs-webpage-dev
+              pm2 save
+              pm2 startup systemd -u $USER --hp /home/$USER 2>/dev/null || true
+
+              # PM2 logrotate
+              pm2 install pm2-logrotate --silent 2>/dev/null || true
+              pm2 set pm2-logrotate:max_size 10M
+              pm2 set pm2-logrotate:retain 14
+              pm2 set pm2-logrotate:compress true
+              pm2 set pm2-logrotate:dateFormat YYYY-MM-DD_HH-mm-ss
+              pm2 set pm2-logrotate:workerInterval 30
+              pm2 set pm2-logrotate:rotateInterval 0 0 * * *
+              pm2 set pm2-logrotate:rotateModule true
+              pm2 save
+
+              echo "Dev deployment completed successfully with filesystem security scans."
+              pm2 list
+          EOF
