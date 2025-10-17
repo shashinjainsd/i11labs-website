@@ -75,87 +75,106 @@ export default function Header() {
                                         </li>
 
                                         {/* Products Section */}
-                                        <li className="nav-item navunderline py-2">
-                                            <div className="d-flex justify-content-between align-items-center">
-                                                <Link
-                                                    className={`${styles.headercontent1} nav-link pt-3 flex-grow-1`}
-                                                    aria-current="page"
-                                                    href="/products"
-                                                    onClick={() => handleMobileLinkClick('built')}
-                                                >
-                                                    Products
-                                                </Link>
-                                                <span
-                                                    onClick={() => toggleDropdown('built')}
-                                                    className="ps-2"
-                                                    style={{ cursor: 'pointer' }}
-                                                >
-                                                    <Image src={Arrow} className={`img-fluid ${!isDropdownOpen.built ? '' : 'd-none'}`} alt="" />
-                                                    <Image src={ActiveArrow} className={`img-fluid ${isDropdownOpen.built ? '' : 'd-none'}`} alt="" />
-                                                </span>
-                                            </div>
-                                            <ul className={`dropdown-menu ps-3 ${isDropdownOpen.built ? 'show' : ''}`} aria-labelledby="navbarDropdown">
-                                                <li data-bs-dismiss="offcanvas" aria-current="page">
-                                                    <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/i11fleet" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
-                                                        <span style={{ color: "#F71735" }}>i</span>11Fleet
-                                                    </Link>
-                                                </li>
-                                                <li data-bs-dismiss="offcanvas" aria-current="page">
-                                                    <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/feeds-to-leads" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
-                                                        FeedsToLeads
-                                                    </Link>
-                                                </li>
-                                                <li data-bs-dismiss="offcanvas" aria-current="page">
-                                                    <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/dti-dumptruckit" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
-                                                        DumpTruckIt
-                                                    </Link>
-                                                </li>
-                                            </ul>
-                                        </li>
+<li className="nav-item navunderline py-2">
+  <div className="d-flex justify-content-between align-items-center">
+    <Link
+      className={`${styles.headercontent1} nav-link pt-3 flex-grow-1`}
+      aria-current="page"
+      href="/products"
+      prefetch={false}
+      onClick={() => {
+        setIsDropdownOpen({ built: false, offerings: false });
+        const offcanvasElement = document.getElementById("offcanvasExample");
+        if (offcanvasElement) {
+          const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasElement);
+          if (offcanvas) offcanvas.hide();
+        }
+      }}
+    >
+      Products
+    </Link>
+    <span
+      onClick={() => toggleDropdown('built')}
+      className="ps-2"
+      style={{ cursor: 'pointer' }}
+    >
+      <Image src={Arrow} className={`img-fluid ${!isDropdownOpen.built ? '' : 'd-none'}`} alt="" />
+      <Image src={ActiveArrow} className={`img-fluid ${isDropdownOpen.built ? '' : 'd-none'}`} alt="" />
+    </span>
+  </div>
 
-                                        {/* Service Offerings Section */}
-                                        <li className="nav-item navunderline py-2">
-                                            <div className="d-flex justify-content-between align-items-center">
-                                                <Link
-                                                    className={`${styles.headercontent1} nav-link pt-3 flex-grow-1`}
-                                                    aria-current="page"
-                                                    href="/service-offerings"
-                                                    onClick={() => handleMobileLinkClick('offerings')}
-                                                >
-                                                    Service Offerings
-                                                </Link>
-                                                <span
-                                                    onClick={() => toggleDropdown('offerings')}
-                                                    className="ps-2"
-                                                    style={{ cursor: 'pointer' }}
-                                                >
-                                                    <Image src={Arrow} className={`img-fluid ${!isDropdownOpen.offerings ? '' : 'd-none'}`} alt="" />
-                                                    <Image src={ActiveArrow} className={`img-fluid ${isDropdownOpen.offerings ? '' : 'd-none'}`} alt="" />
-                                                </span>
-                                            </div>
-                                            <ul className={`dropdown-menu ps-md-3 ps-0 ${isDropdownOpen.offerings ? 'show' : ''}`} aria-labelledby="navbarDropdown">
-                                                <li data-bs-dismiss="offcanvas" aria-current="page">
-                                                    <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/ai-integration-development/" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
-                                                        AI Integration and Development
-                                                    </Link>
-                                                </li>
-                                                <li data-bs-dismiss="offcanvas" aria-current="page">
-                                                    <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/application-modernization/" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
-                                                        Application Modernization
-                                                    </Link>
-                                                </li>
-                                                <li data-bs-dismiss="offcanvas" aria-current="page">
-                                                    <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/custom-software-development-integration/" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
-                                                        Custom Software Development and Integration
-                                                    </Link>
-                                                </li>
-                                                <li data-bs-dismiss="offcanvas" aria-current="page">
-                                                    <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/technology-consultation-strategy" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
-                                                        Technology Consultation and Strategy
-                                                    </Link>
-                                                </li>
-                                            </ul>
-                                        </li>
+  <ul className={`dropdown-menu ps-3 ${isDropdownOpen.built ? 'show' : ''}`} aria-labelledby="navbarDropdown">
+    <li data-bs-dismiss="offcanvas">
+      <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/i11fleet" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
+        <span style={{ color: "#F71735" }}>i</span>11Fleet
+      </Link>
+    </li>
+    <li data-bs-dismiss="offcanvas">
+      <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/feeds-to-leads" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
+        FeedsToLeads
+      </Link>
+    </li>
+    <li data-bs-dismiss="offcanvas">
+      <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/dti-dumptruckit" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
+        DumpTruckIt
+      </Link>
+    </li>
+  </ul>
+</li>
+
+{/* Service Offerings Section */}
+<li className="nav-item navunderline py-2">
+  <div className="d-flex justify-content-between align-items-center">
+    <Link
+      className={`${styles.headercontent1} nav-link pt-3 flex-grow-1`}
+      aria-current="page"
+      href="/service-offerings"
+      prefetch={false}
+      onClick={() => {
+        setIsDropdownOpen({ built: false, offerings: false });
+        const offcanvasElement = document.getElementById("offcanvasExample");
+        if (offcanvasElement) {
+          const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasElement);
+          if (offcanvas) offcanvas.hide();
+        }
+      }}
+    >
+      Service Offerings
+    </Link>
+    <span
+      onClick={() => toggleDropdown('offerings')}
+      className="ps-2"
+      style={{ cursor: 'pointer' }}
+    >
+      <Image src={Arrow} className={`img-fluid ${!isDropdownOpen.offerings ? '' : 'd-none'}`} alt="" />
+      <Image src={ActiveArrow} className={`img-fluid ${isDropdownOpen.offerings ? '' : 'd-none'}`} alt="" />
+    </span>
+  </div>
+
+  <ul className={`dropdown-menu ps-md-3 ps-0 ${isDropdownOpen.offerings ? 'show' : ''}`} aria-labelledby="navbarDropdown">
+    <li data-bs-dismiss="offcanvas">
+      <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/ai-integration-development/" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
+        AI Integration and Development
+      </Link>
+    </li>
+    <li data-bs-dismiss="offcanvas">
+      <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/application-modernization/" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
+        Application Modernization
+      </Link>
+    </li>
+    <li data-bs-dismiss="offcanvas">
+      <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/custom-software-development-integration/" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
+        Custom Software Development and Integration
+      </Link>
+    </li>
+    <li data-bs-dismiss="offcanvas">
+      <Link className={`${styles.subheadercontent1} dropdown-item ms-2 mb-2 navunderline py-3`} href="/technology-consultation-strategy/" rel="noreferrer" style={{ borderBottom: "1px solid #C1D1E0" }}>
+        Technology Consultation and Strategy
+      </Link>
+    </li>
+  </ul>
+</li>
+
 
                                         <li className="nav-item navunderline py-2" data-bs-dismiss="offcanvas">
                                             <Link className={`${styles.headercontent1} nav-link pt-3`} aria-current="page" href="/our-dna">
