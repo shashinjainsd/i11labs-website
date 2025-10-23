@@ -15,30 +15,29 @@
 .bookingSidebar {
   width: 100%;
   max-width: 500px;
-  height: calc(100vh - 80px);
+  height: 100vh;
   background-color: white;
   box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
-  margin-top: 80px;
-  /* border-radius: 12px 0 0 12px; */
+  margin-top: 0;
 }
 
 /* Header */
 .sidebarHeader {
-  padding: 20px 24px 0px 24px;
+  padding: 110px 24px 0px 24px;
   border-bottom: 1px solid #e2e4e9;
   display: flex;
   justify-content: space-between;
   align-items: center;
   background-color: #f9fafb;
-  border-top-left-radius: 12px;
+  flex-shrink: 0; /* Prevent header from shrinking */
 }
 
 .sidebarHeader1 {
   display: flex;
-  /* align-items: center; */
   flex-direction: column;
+  font-size: 12px;
 }
 
 .sidebarHeader h3 {
@@ -66,9 +65,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 24px;
+  padding: 16px 24px;
   border-bottom: 1px solid #e2e4e9;
   background-color: #f9fafb;
+  flex-shrink: 0; /* Prevent progress steps from shrinking */
 }
 
 .stepContainer {
@@ -77,13 +77,13 @@
 }
 
 .stepCircle {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 600;
   transition: all 0.3s ease;
   background-color: #e2e4e9;
@@ -96,7 +96,7 @@
 }
 
 .stepLine {
-  width: 40px;
+  width: 30px;
   height: 2px;
   margin: 0 8px;
   background-color: #e2e4e9;
@@ -106,15 +106,18 @@
   background-color: #191e23;
 }
 
-/* Content Area */
+/* Content Area - UPDATED FOR SCROLLING */
 .sidebarContent {
   flex: 1;
-  padding: 24px;
+  padding: 24px 24px 0px 24px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  min-height: 0; /* Important for flex child scrolling */
 }
 
 .stepContent {
-  height: 100%;
+  height: auto;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -122,6 +125,7 @@
 .stepHeader {
   text-align: left;
   margin-bottom: 32px;
+  flex-shrink: 0; /* Prevent header from shrinking */
 }
 
 .stepHeader svg {
@@ -129,7 +133,7 @@
 }
 
 .stepHeader h4 {
-  margin: 16px 0 0 0;
+  margin: 0px 0 0 0;
   font-size: 18px;
   font-weight: 600;
   color: #191e23;
@@ -146,6 +150,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  flex: 1; /* Take available space */
 }
 
 .formGroup {
@@ -259,47 +264,12 @@
   color: #c21b31;
 }
 
-/* Responsive Design for Service Section */
-@media (max-width: 768px) {
-  .serviceOptions {
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, auto);
-  }
-
-  .serviceOption {
-    height: auto;
-    min-height: 100px;
-    padding: 16px;
-  }
-
-  .serviceContent {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .serviceText {
-    flex: 1;
-  }
-}
-
-@media (max-width: 480px) {
-  .serviceContent {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .serviceIcon {
-    align-self: flex-start;
-  }
-}
-
 /* Date & Time Selection */
 .dateTimeSelection {
   display: flex;
   flex-direction: column;
   gap: 32px;
+  flex: 1; /* Take available space */
 }
 
 /* Calendar */
@@ -435,6 +405,7 @@
 /* Review Details */
 .reviewDetails {
   background-color: #ffffff;
+  flex: 1; /* Take available space */
 }
 
 .detailRow {
@@ -532,6 +503,11 @@
   gap: 12px;
   margin-top: auto;
   padding-top: 32px;
+  flex-shrink: 0; /* Prevent buttons from shrinking */
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding-bottom: 24px;
 }
 
 .primaryButton {
@@ -544,6 +520,10 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .primaryButton:hover:not(:disabled) {
@@ -551,7 +531,9 @@
 }
 
 .primaryButton:disabled {
+  background-color: #6b7280;
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .secondaryButton {
@@ -579,6 +561,7 @@
   justify-content: center;
   height: 100%;
   text-align: center;
+  flex: 1;
 }
 
 .successIcon {
@@ -608,6 +591,27 @@
   gap: 12px;
   width: 100%;
   max-width: 300px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+/* Scrollbar Styling */
+.sidebarContent::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebarContent::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.sidebarContent::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.sidebarContent::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 
 /* Mobile Responsive Fixes */
@@ -621,13 +625,12 @@
 
   .sidebarHeader {
     border-top-left-radius: 0;
-    padding: 16px 20px 0px 20px;
+    padding: 110px 20px 0px 20px;
   }
 
   .sidebarContent {
-    padding: 20px;
-    overflow-y: auto;
-    height: calc(100vh - 200px);
+    padding: 20px 20px 0px 20px;
+    height: auto;
   }
 
   /* Service Options - Keep 2x2 grid on mobile */
@@ -703,11 +706,15 @@
     flex-direction: row;
     gap: 10px;
     padding-top: 24px;
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding-bottom: 24px;
   }
 
   .primaryButton,
   .secondaryButton {
-    padding: 10px 16px;
+    padding: 12px 16px;
     font-size: 14px;
   }
 
@@ -750,7 +757,7 @@
 
 @media (max-width: 480px) {
   .sidebarContent {
-    padding: 16px;
+    padding: 16px 16px 0px 16px;
   }
 
   /* Service Options - Adjust for very small screens */
@@ -761,24 +768,23 @@
   }
 
   .serviceOption {
-    height: auto;
-    min-height: 80px;
+    height: 9rem;
     padding: 12px;
   }
 
   .serviceContent {
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
   }
 
   .serviceIcon {
-    align-self: center;
+    align-self: flex-start;
   }
 
   /* Calendar - Adjust for very small screens */
   .calendarSection {
-    padding: 14px 0.5rem;
+    padding: 14px 3rem;
     border: 1px solid #e5e7eb;
     border-radius: 8px;
     background-color: white;
@@ -800,33 +806,11 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
-  /* Ensure scrollable content */
+  /* Ensure proper scrolling */
   .sidebarContent {
-    height: calc(100vh - 180px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
-}
-
-/* Fix scrolling issues */
-.sidebarContent {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
-}
-
-.stepContent {
-  height: auto;
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Ensure proper height calculation */
-.bookingSidebar {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
 }
 
 /* Fix for mobile address bar */
@@ -834,32 +818,4 @@
   .bookingSidebar {
     height: 100dvh;
   }
-
-  .sidebarContent {
-    height: calc(100dvh - 200px);
-  }
-
-  @media (max-width: 768px) {
-    .sidebarContent {
-      height: calc(100dvh - 180px);
-    }
-  }
-}
-
-/* Additional scroll improvements */
-.sidebarContent::-webkit-scrollbar {
-  width: 4px;
-}
-
-.sidebarContent::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-.sidebarContent::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 2px;
-}
-
-.sidebarContent::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
 }

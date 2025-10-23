@@ -13,7 +13,7 @@ export async function POST(req, res) {
 
   let mailOptions = {
     from: 'enquiries.i11labs@gmail.com',
-    to: 'shashin.jain@i11labs.com',
+    to: 'connect@i11labs.com',
     subject: `You received a new enquiry`,
     text: `
       FirstName: ${firstname}
