@@ -229,7 +229,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
         {/* Header */}
         <div className={styles.sidebarHeader}>
           <div className={styles.sidebarHeader1}>
-            <h2>Book Appointment</h2>
+            <h3>Book Appointment</h3>
             <p>It just takes 60 seconds</p>
           </div>
           <button
@@ -567,7 +567,6 @@ const BookingSidebar = ({ isOpen, onClose }) => {
           {currentStep === 4 && (
             <div className={styles.stepContent}>
               <div className={styles.stepHeader}>
-                <CheckCircle2 size={24} />
                 <h4>Review Appointment</h4>
                 <p>Double-check everything looks good before confirming</p>
               </div>
@@ -576,7 +575,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 {/* First Name */}
                 <div className={styles.detailRow}>
                   <UserRound size={20} style={{margin:"8px"}}/>
-                  <span className={styles.detailLabel}>First Name:</span>
+                  <span className={styles.detailLabel}>First Name</span>
                   <div className={styles.detailValueContainer}>
                     {editingField === "firstName" ? (
                       <input
