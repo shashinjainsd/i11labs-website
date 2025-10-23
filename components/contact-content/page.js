@@ -50,7 +50,9 @@ const Contact = () => {
       try {
         console.log("", values);
         const response = await fetch(
-        "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
+          // "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
+          "http://96.126.126.5:5010/api/emailService/i11contact", //dev
+          // "http://localhost:5002/api/emailService/i11contact", //local use
           {
             method: "POST",
             headers: {
@@ -798,20 +800,14 @@ const Contact = () => {
         </div>
       </div> */}
 
-      <BookingSidebar 
-        isOpen={isBookingOpen} 
-        onClose={() => setIsBookingOpen(false)} 
+      <BookingSidebar
+        isOpen={isBookingOpen}
+        onClose={() => setIsBookingOpen(false)}
       />
     </>
   );
 };
 export default Contact;
-
-
-
-
-
-
 
 // "use client";
 // import styles from "../../app/page.module.css";
@@ -865,10 +861,10 @@ export default Contact;
 //       setIsSubmitting(true);
 //       try {
 //         console.log("Submitting form:", values);
-        
+
 //         const response = await fetch("/api/contact", {
 //           method: "POST",
-//           headers: { 
+//           headers: {
 //             "Content-Type": "application/json",
 //           },
 //           body: JSON.stringify(values),
@@ -1453,9 +1449,9 @@ export default Contact;
 //         </div>
 //       </main>
 
-//       <BookingSidebar 
-//         isOpen={isBookingOpen} 
-//         onClose={() => setIsBookingOpen(false)} 
+//       <BookingSidebar
+//         isOpen={isBookingOpen}
+//         onClose={() => setIsBookingOpen(false)}
 //       />
 //     </>
 //   );
