@@ -21,7 +21,7 @@
   display: flex;
   flex-direction: column;
   margin-top: 80px;
-  border-radius: 12px 0 0 12px;
+  /* border-radius: 12px 0 0 12px; */
 }
 
 /* Header */
@@ -209,12 +209,12 @@
 }
 
 .serviceOption.selected {
-  border-color: #C21B31;
+  border-color: #c21b31;
   background-color: rgba(194, 27, 49, 0.05);
 }
 
 .serviceOption.selected svg {
-  color: #C21B31;
+  color: #c21b31;
 }
 
 .serviceContent {
@@ -256,7 +256,7 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  color: #C21B31;
+  color: #c21b31;
 }
 
 /* Responsive Design for Service Section */
@@ -265,19 +265,19 @@
     grid-template-columns: 1fr;
     grid-template-rows: repeat(4, auto);
   }
-  
+
   .serviceOption {
     height: auto;
     min-height: 100px;
     padding: 16px;
   }
-  
+
   .serviceContent {
     flex-direction: row;
     align-items: center;
     gap: 16px;
   }
-  
+
   .serviceText {
     flex: 1;
   }
@@ -289,7 +289,7 @@
     align-items: flex-start;
     gap: 8px;
   }
-  
+
   .serviceIcon {
     align-self: flex-start;
   }
@@ -377,7 +377,7 @@
 }
 
 .calendarDay.selectedDate {
-  background-color: #F7173599;
+  background-color: #f7173599;
   color: white;
 }
 
@@ -610,7 +610,7 @@
   max-width: 300px;
 }
 
-/* Responsive Design */
+/* Mobile Responsive Fixes */
 @media (max-width: 768px) {
   .bookingSidebar {
     max-width: 100%;
@@ -621,10 +621,55 @@
 
   .sidebarHeader {
     border-top-left-radius: 0;
+    padding: 16px 20px 0px 20px;
   }
 
-  .timeSlots {
-    grid-template-columns: 1fr;
+  .sidebarContent {
+    padding: 20px;
+    overflow-y: auto;
+    height: calc(100vh - 200px);
+  }
+
+  /* Service Options - Keep 2x2 grid on mobile */
+  .serviceOptions {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, auto);
+    gap: 10px;
+  }
+
+  .serviceOption {
+    height: 8rem;
+    padding: 16px 12px;
+  }
+
+  .serviceContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .serviceIcon {
+    margin-bottom: 0;
+  }
+
+  .serviceText {
+    gap: 4px;
+  }
+
+  .serviceName {
+    font-size: 14px;
+  }
+
+  .serviceDescription {
+    font-size: 11px;
+  }
+
+  /* Calendar - Keep web-like layout on mobile */
+  .calendarSection {
+    padding: 16px 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: white;
   }
 
   .calendarGrid {
@@ -632,107 +677,189 @@
   }
 
   .calendarDay {
-    padding: 6px 4px;
+    padding: 8px 4px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+
+  .calendarDayHeader {
+    padding: 8px 2px;
+    font-size: 11px;
+  }
+
+  /* Time Slots */
+  .timeSlots {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .timeSlot {
+    padding: 10px 6px;
     font-size: 12px;
   }
 
+  /* Step Actions */
   .stepActions {
-    flex-direction: column;
+    flex-direction: row;
+    gap: 10px;
+    padding-top: 24px;
   }
 
+  .primaryButton,
+  .secondaryButton {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  /* Review Details */
   .detailRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 8px;
+    min-height: 48px;
   }
 
   .detailValueContainer {
-    align-items: flex-start;
-    min-width: auto;
-    width: 100%;
+    align-items: flex-end;
+    min-width: 150px;
   }
 
   .displayValueContainer {
-    justify-content: space-between;
+    justify-content: flex-end;
   }
 
   .detailValue {
-    text-align: left;
+    text-align: right;
+    font-size: 13px;
+  }
+
+  .detailLabel {
+    font-size: 13px;
+    min-width: 80px;
+  }
+
+  /* Progress Steps */
+  .progressSteps {
+    padding: 16px 20px;
+  }
+
+  .stepLine {
+    width: 30px;
   }
 }
 
-/* Animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+@media (max-width: 480px) {
+  .sidebarContent {
+    padding: 16px;
   }
-  to {
-    opacity: 1;
+
+  /* Service Options - Adjust for very small screens */
+  .serviceOptions {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, auto);
+    gap: 10px;
+  }
+
+  .serviceOption {
+    height: auto;
+    min-height: 80px;
+    padding: 12px;
+  }
+
+  .serviceContent {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .serviceIcon {
+    align-self: center;
+  }
+
+  /* Calendar - Adjust for very small screens */
+  .calendarSection {
+    padding: 14px 0.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: white;
+  }
+
+  .calendarDay {
+    padding: 6px 2px;
+    font-size: 11px;
+    min-height: 32px;
+  }
+
+  .calendarDayHeader {
+    font-size: 10px;
+    padding: 6px 1px;
+  }
+
+  /* Time Slots */
+  .timeSlots {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Ensure scrollable content */
+  .sidebarContent {
+    height: calc(100vh - 180px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
+/* Fix scrolling issues */
+.sidebarContent {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
 }
 
-.sidebarOverlay {
-  animation: fadeIn 0.2s ease-out;
+.stepContent {
+  height: auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
+/* Ensure proper height calculation */
 .bookingSidebar {
-  animation: slideInRight 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
 }
 
-.sidebar-overlay {
-  animation: fadeIn 0.2s ease-out;
-}
-
-.booking-sidebar {
-  animation: slideInRight 0.3s ease-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+/* Fix for mobile address bar */
+@supports (height: 100dvh) {
+  .bookingSidebar {
+    height: 100dvh;
   }
-  to {
-    opacity: 1;
-  }
-}
 
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
+  .sidebarContent {
+    height: calc(100dvh - 200px);
   }
-  to {
-    transform: translateX(0);
+
+  @media (max-width: 768px) {
+    .sidebarContent {
+      height: calc(100dvh - 180px);
+    }
   }
 }
 
-/* Responsive design */
-@media (max-width: 768px) {
-  .booking-sidebar {
-    max-width: 100% !important;
-  }
-
-  .time-slots {
-    grid-template-columns: 1fr !important;
-  }
+/* Additional scroll improvements */
+.sidebarContent::-webkit-scrollbar {
+  width: 4px;
 }
 
-/* Form focus states */
-.form-control:focus {
-  border-color: #f71735 !important;
-  box-shadow: 0 0 0 0.2rem rgba(247, 23, 53, 0.25) !important;
+.sidebarContent::-webkit-scrollbar-track {
+  background: #f1f1f1;
 }
 
-/* Button hover effects */
-.btn1:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(247, 23, 53, 0.2);
+.sidebarContent::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 2px;
+}
+
+.sidebarContent::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }

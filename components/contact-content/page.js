@@ -60,12 +60,6 @@ const Contact = () => {
           }
         );
 
-        // const response = await fetch("/api", {
-        //   method: "POST",
-        //   headers: { "Content-Type": "application/json" },
-        //   body: JSON.stringify(values),
-        // });
-
         const res = await response.json();
         console.log("", res);
 
