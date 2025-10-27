@@ -61,6 +61,7 @@
 }
 
 /* Progress Steps */
+/* Progress Steps */
 .progressSteps {
   display: flex;
   align-items: center;
@@ -77,33 +78,66 @@
 }
 
 .stepCircle {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   transition: all 0.3s ease;
   background-color: #e2e4e9;
   color: #6b7280;
+  border: 1px solid transparent;
 }
 
 .stepCircle.active {
-  background-color: #191e23;
+  background-color: #2F8851; /* Green background */
   color: white;
+  border-color: #E9E9E9;
 }
 
 .stepLine {
   width: 30px;
   height: 2px;
-  margin: 0 8px;
+  margin: 0 4px;
   background-color: #e2e4e9;
+  transition: all 0.3s ease;
 }
 
 .stepLine.active {
-  background-color: #191e23;
+  background-color: #2F8851; /* Green line for completed steps */
+}
+
+/* Mobile Responsive Fixes */
+@media (max-width: 768px) {
+  .progressSteps {
+    padding: 16px 20px;
+  }
+
+  .stepCircle {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+
+  .stepLine {
+    width: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stepCircle {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+
+  .stepLine {
+    width: 25px;
+    margin: 0 6px;
+  }
 }
 
 /* Content Area - UPDATED FOR SCROLLING */
@@ -413,7 +447,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
-  padding: 16px 12px;
+  padding: 10px 12px;
   border: 1px solid #181818;
   min-height: 52px;
 }
@@ -421,7 +455,7 @@
 .detailLabel {
   font-weight: 500;
   color: #141414;
-  font-size: 14px;
+  font-size: 10px;
   min-width: 100px;
   padding-top: 4px;
 }
@@ -444,10 +478,15 @@
 
 .detailValue {
   font-weight: 600;
-  color: #374151;
-  font-size: 14px;
-  text-align: right;
+  color: #252525;
+  font-size: 13px;
+  text-align: left;
   flex: 1;
+}
+
+.iconLabelValue {
+  display: flex;
+  gap: 0.5rem;
 }
 
 /* Edit Functionality */
@@ -497,6 +536,15 @@
   border-color: #191e23;
 }
 
+.appointmentSummary {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #1ba83f; /* green */
+  font-weight: 500;
+  text-align: center;
+}
+
 /* Buttons */
 .stepActions {
   display: flex;
@@ -538,12 +586,11 @@
 
 .secondaryButton {
   flex: 1;
-  padding: 12px 24px;
+  padding: 10px 24px;
   background-color: white;
   color: #111111;
   border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -553,6 +600,73 @@
   background-color: #f9fafb;
 }
 
+/* Animated Success Check */
+.animatedCheckContainer {
+  margin-bottom: 16px;
+}
+
+.animatedCheckmark {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0fa247;
+  animation: scaleIn 0.6s ease-in-out;
+}
+
+.animatedCheckCircle {
+  fill: none;
+  stroke: #0fa247;
+  stroke-width: 3;
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: drawCircle 0.6s ease-in-out forwards;
+}
+
+.animatedCheckCheck {
+  fill: none;
+  stroke: white;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: drawCheck 0.4s ease-in-out 0.6s forwards;
+}
+
+@keyframes drawCircle {
+  0% {
+    stroke-dashoffset: 166;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawCheck {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes scaleIn {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 /* Success Step */
 .successContent {
   display: flex;
@@ -588,11 +702,12 @@
 
 .successActions {
   display: flex;
+  flex-direction: column;
   gap: 12px;
   width: 100%;
-  max-width: 300px;
   margin-top: auto;
-  padding-top: 32px;
+  padding: 32px 0px;
+
 }
 
 /* Scrollbar Styling */
@@ -736,12 +851,12 @@
   }
 
   .detailValue {
-    text-align: right;
+    text-align: left;
     font-size: 13px;
   }
 
   .detailLabel {
-    font-size: 13px;
+    font-size: 9px;
     min-width: 80px;
   }
 
@@ -818,4 +933,30 @@
   .bookingSidebar {
     height: 100dvh;
   }
+}
+
+
+
+/* Add these to your existing sidebar.module.css */
+
+.inputError {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+}
+
+.errorText {
+  color: #dc2626;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+/* Ensure form inputs have proper styling for errors */
+.formGroup input:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+.formGroup input.inputError:focus {
+  border-color: #dc2626;
 }
