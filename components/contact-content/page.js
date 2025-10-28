@@ -5,7 +5,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
 import { useFormik } from "formik";
-import { Calendar, Clock, Mail, MapPin, Phone } from "lucide-react";
+import {
+  Calendar,
+  Clock,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+  Youtube,
+} from "lucide-react";
 import BookingSidebar from "../booking-sidebar/page.js";
 import { useState } from "react";
 
@@ -50,8 +58,8 @@ const Contact = () => {
       try {
         console.log("", values);
         const response = await fetch(
-          "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
-          // "http://localhost:5002/api/emailService/i11contact", //local use
+          // "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
+          "http://localhost:5002/api/emailService/i11contact", //local use
           {
             method: "POST",
             headers: {
@@ -591,44 +599,83 @@ const Contact = () => {
             <Link
               href="https://www.linkedin.com/company/www.i11labs.com/posts/?feedView=all"
               target="_blank"
+              className="d-flex align-items-center justify-content-center gap-2 border rounded-3 text-black text-decoration-none"
+              style={{
+                width: "150px",
+                height: "50px",
+                backgroundColor: "white",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+                transition: "all 0.2s ease-in-out",
+              }}
             >
-              <Image
-                src="/images/home/new/Linkedin.png"
-                alt="Linkedin"
-                title="Linkedin"
-                className="img-fluid"
-                width={150}
-                height={50}
-              />
-            </Link>
-
-            <Link href="https://x.com/i11labs" target="_blank">
-              <Image
-                src="/images/home/Twitter.png"
-                alt="Twitter"
-                title="Twitter"
-                className="img-fluid"
-                width={140}
-                height={39}
-              />
+              <Linkedin size={22} />
+              <span className="fw-medium">LinkedIn</span>
             </Link>
 
             <Link
-              href="https://www.instagram.com/i11labs_team?igsh=MW52djRxNHRjZ2lmcw=="
+              href="https://www.youtube.com/@i11Labs-us"
               target="_blank"
+              className="d-flex align-items-center justify-content-center gap-2 border rounded-3 text-black text-decoration-none"
+              style={{
+                width: "150px",
+                height: "50px",
+                backgroundColor: "white",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+                transition: "all 0.2s ease-in-out",
+              }}
             >
-              <Image
-                src="/images/home/Instagram.png"
-                alt="Instagram"
-                title="Instagram"
-                className="img-fluid"
-                width={150}
-                height={80}
-              />
+              <Youtube size={22} />
+              <span className="fw-medium">YouTube</span>
             </Link>
           </div>
         </div>
       </main>
+
+      {/* Mobile version */}
+      <div className="d-block d-md-none py-4" data-aos="fade-up">
+        <div
+          className={`${styles.bgimage} container-fluid py-4 `}
+          style={{
+            backgroundImage: "url('/images/i11fleet/Edge-bg.png')",
+            backgroundRepeat: "no-repeat",
+            backgroundSize: "cover",
+          }}
+        >
+          <p className={`${styles.bgtext2} text-center text-black`}>
+            Follow Us
+          </p>
+          <p className={`${styles.para3} text-center text-black mb-4`}>
+            Stay connected and get the latest updates
+          </p>
+          <div className="d-flex justify-content-center gap-3 flex-wrap">
+            <Link
+              href="https://www.linkedin.com/company/www.i11labs.com/posts/?feedView=all"
+              target="_blank"
+              className="d-flex align-items-center justify-content-center gap-2 border rounded-3 text-black text-decoration-none px-4 py-2"
+              style={{
+                backgroundColor: "white",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+              }}
+            >
+              <Linkedin size={20} />
+              <span className="fw-medium">LinkedIn</span>
+            </Link>
+
+            <Link
+              href="https://www.youtube.com/@i11Labs-us"
+              target="_blank"
+              className="d-flex align-items-center justify-content-center gap-2 border rounded-3 text-black text-decoration-none px-4 py-2"
+              style={{
+                backgroundColor: "white",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+              }}
+            >
+              <Youtube size={20} />
+              <span className="fw-medium">YouTube</span>
+            </Link>
+          </div>
+        </div>
+      </div>
 
       <BookingSidebar
         isOpen={isBookingOpen}
