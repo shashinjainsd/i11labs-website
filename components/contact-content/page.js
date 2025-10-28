@@ -58,8 +58,8 @@ const Contact = () => {
       try {
         console.log("", values);
         const response = await fetch(
-          // "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
-          "http://localhost:5002/api/emailService/i11contact", //local use
+          "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
+          // "http://localhost:5002/api/emailService/i11contact", //local use
           {
             method: "POST",
             headers: {

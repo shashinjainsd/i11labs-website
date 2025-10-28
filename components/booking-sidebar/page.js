@@ -339,8 +339,8 @@ const BookingSidebar = ({ isOpen, onClose }) => {
 
     // Send data to API
     const response = await fetch(
-      // "https://www.i11labs.com/i11nodeemail/api/emailService/i11appointment",
-      "http://localhost:5002/api/emailService/i11appointment", 
+      "https://www.i11labs.com/i11nodeemail/api/emailService/i11appointment",
+      // "http://localhost:5002/api/emailService/i11appointment", 
       {
       method: "POST",
       headers: {
