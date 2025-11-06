@@ -1,5 +1,8 @@
 import Contact from '../../components/contact-content/page';
 
+// ✅ Force static export
+export const dynamic = "force-static";
+
 export const metadata = {
     title: "Contact Us - Get in Touch with i11Labs",
     description: "Reach out to i11Labs for inquiries, partnerships, or support. Our team is here to help you with all your technology needs and questions.",

@@ -3,53 +3,51 @@ name: Deploy i11labs Webpage to Dev Server
 on:
   push:
     branches:
-      - dev  # Trigger workflow only when dev branch is pushed
+      - dev  # Trigger workflow when the 'dev' branch is pushed
 
 jobs:
   deploy:
     name: Deploy to Dev-i11labs-Server
     runs-on: ubuntu-latest
-    environment: dev  # environment secrets (GMAIL_USER & GMAIL_PASS) are configured here
+    environment: dev
 
     steps:
-      # Step 1: Checkout the repository
+      # Step 1: Checkout repository
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      # Step 2: Install required dependencies on the runner
+      # Step 2: Install dependencies for SSH & scanning tools
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y openssh-client git curl wget
 
-      # Step 3: Setup SSH key for remote server access
+      # Step 3: Setup SSH key
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          # Add server to known hosts to avoid prompt
           ssh-keyscan -p 22 -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-      # Step 4: Test SSH connection to server
+      # Step 4: Verify SSH connection
       - name: Test SSH connection
         run: |
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             "echo 'SSH Connection successful'"
 
-      # Step 5: Deploy the app and setup environment variables for email
-      - name: Deploy & Security Scan
+      # Step 5: Deploy using Docker Compose
+      - name: Deploy with Docker Compose
         env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}  # Token to pull private repo
-          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }} # Password for sudo commands
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}   # Snyk security scanning token
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}   # Gmail username
-          GMAIL_PASS: ${{ secrets.GMAIL_PASS }}   # Gmail password
+          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
+          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_PASS: ${{ secrets.GMAIL_PASS }}
         run: |
-          # Connect to the remote server via SSH and run deployment commands
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             "export \
@@ -60,17 +58,14 @@ jobs:
               GMAIL_PASS=${GMAIL_PASS} && bash -s" << 'EOF'
 
               set -e
+              DEPLOY_DIR="/var/www/html/i11labs_webpage_dev"
 
-              # Create deployment directory if it does not exist
-              echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage_dev
-              echo "$SUDO_PASS" | sudo -S chown -R $USER:$USER /var/www/html/i11labs_webpage_dev
-              cd /var/www/html/i11labs_webpage_dev
+              # Create deployment directory
+              echo "$SUDO_PASS" | sudo -S mkdir -p $DEPLOY_DIR
+              echo "$SUDO_PASS" | sudo -S chown -R $USER:$USER $DEPLOY_DIR
+              cd $DEPLOY_DIR
 
-              # Create .env file automatically with Gmail credentials
-              echo "GMAIL_USER=$GMAIL_USER" > .env
-              echo "GMAIL_PASS=$GMAIL_PASS" >> .env
-
-              # Clone repository if not already cloned, otherwise pull latest changes
+              # Clone or update repository
               if [ ! -d ".git" ]; then
                 git clone -b dev https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
               else
@@ -79,56 +74,42 @@ jobs:
                 git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git dev
               fi
 
-              # Install Node.js dependencies
+              # Write .env file for Docker Compose
+              echo "HOST_PORT=3021" > .env
+              echo "CONTAINER_NAME=i11labs-webpage-dev" >> .env
+
+              # Security scans before building
               npm install --legacy-peer-deps
               npm install @emotion/react --legacy-peer-deps
 
-              # Run ESLint static code analysis
               if ! command -v eslint &>/dev/null; then
                 npm install -g eslint
               fi
               npx eslint . --ext .js,.jsx,.ts,.tsx || true
 
-              # Run npm audit to check for vulnerabilities
               npm audit --audit-level=moderate || true
 
-              # Install Trivy for filesystem security scan if not present
+              # Trivy installation and scan
               if ! command -v trivy &>/dev/null; then
                 wget https://github.com/aquasecurity/trivy/releases/download/v0.67.2/trivy_0.67.2_Linux-64bit.deb
                 sudo dpkg -i trivy_0.67.2_Linux-64bit.deb
               fi
-              trivy fs --exit-code 1 --severity CRITICAL,HIGH /var/www/html/i11labs_webpage_dev || true
+              trivy fs --exit-code 1 --severity CRITICAL,HIGH $DEPLOY_DIR || true
 
-              # Run Snyk scan if token is provided
+              # Snyk scan
               if [ ! -z "$SNYK_TOKEN" ]; then
                 npm install -g snyk
                 snyk auth $SNYK_TOKEN
                 snyk test || true
               fi
 
-              # Build Next.js project
-              npm run build
+              # Build and run using Docker Compose
+              echo "$SUDO_PASS" | sudo -S docker-compose down || true
+              echo "$SUDO_PASS" | sudo -S docker-compose build --no-cache
+              echo "$SUDO_PASS" | sudo -S docker-compose up -d
 
-              # Start app using PM2 on port 3021
-              if ! command -v pm2 &>/dev/null; then
-                echo "$SUDO_PASS" | sudo -S npm install -g pm2
-              fi
-              pm2 delete i11labs-webpage-dev 2>/dev/null || true
-              pm2 start "npx serve -s out -l 3021" --name i11labs-webpage-dev
-              pm2 save
-              pm2 startup systemd -u $USER --hp /home/$USER 2>/dev/null || true
+              # Verify running container
+              echo "$SUDO_PASS" | sudo -S docker ps --filter "name=i11labs-webpage-dev"
 
-              # Configure PM2 log rotation
-              pm2 install pm2-logrotate --silent 2>/dev/null || true
-              pm2 set pm2-logrotate:max_size 10M
-              pm2 set pm2-logrotate:retain 14
-              pm2 set pm2-logrotate:compress true
-              pm2 set pm2-logrotate:dateFormat YYYY-MM-DD_HH-mm-ss
-              pm2 set pm2-logrotate:workerInterval 30
-              pm2 set pm2-logrotate:rotateInterval 0 0 * * *
-              pm2 set pm2-logrotate:rotateModule true
-              pm2 save
-
-              # List running PM2 processes
-              pm2 list
+              echo "Deployment completed successfully"
           EOF
