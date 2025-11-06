@@ -3,23 +3,26 @@ name: Deploy i11labs Webpage to Prod Server
 on:
   push:
     branches:
-      - main
+      - main  # Trigger workflow when the 'main' branch is pushed
 
 jobs:
   deploy:
     name: Deploy to Prod-i11labs-Server
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
-      # 1. Checkout repository
-      - name: Checkout repository
+      # Step 1: Checkout repository
+      - name: Checkout repo
         uses: actions/checkout@v3
 
-      # 2. Install SSH and Git dependencies
-      - name: Install SSH dependencies
-        run: sudo apt-get update && sudo apt-get install -y openssh-client git curl
+      # Step 2: Install dependencies for SSH & scanning tools
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openssh-client git curl wget
 
-      # 3. Setup SSH key
+      # Step 3: Setup SSH key
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
@@ -29,30 +32,42 @@ jobs:
           ssh-keyscan -p 22 -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-      # 4. Test SSH connection
+      # Step 4: Verify SSH connection
       - name: Test SSH connection
-        run: |
-          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} "echo 'SSH Connection successful'"
-
-      # 5. Deploy to production server
-      - name: Deploy to Prod Server
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
-          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
         run: |
           ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
-            "export GITHUB_TOKEN=${GITHUB_TOKEN} SUDO_PASS=${SUDO_PASS} && bash -s" << 'EOF'
+            "echo 'SSH Connection successful'"
+
+      # Step 5: Deploy using Docker Compose
+      - name: Deploy with Docker Compose
+        env:
+          GITHUB_TOKEN: ${{ secrets.TOKEN_REPO }}
+          SUDO_PASS: ${{ secrets.SUDO_PASSWORD }}
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_PASS: ${{ secrets.GMAIL_PASS }}
+        run: |
+          ssh -p 22 -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa \
+            ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+            "export \
+              GITHUB_TOKEN=${GITHUB_TOKEN} \
+              SUDO_PASS=${SUDO_PASS} \
+              SNYK_TOKEN=${SNYK_TOKEN} \
+              GMAIL_USER=${GMAIL_USER} \
+              GMAIL_PASS=${GMAIL_PASS} && bash -s" << 'EOF'
+
               set -e
+              DEPLOY_DIR="/var/www/html/i11labs_webpage"
 
-              echo "Starting production deployment..."
+              echo "Starting Production Deployment..."
 
-              # Ensure deployment directory exists
-              echo "$SUDO_PASS" | sudo -S mkdir -p /var/www/html/i11labs_webpage
-              echo "$SUDO_PASS" | sudo -S chown -R $USER:$USER /var/www/html/i11labs_webpage
-              cd /var/www/html/i11labs_webpage
+              # Create deployment directory
+              echo "$SUDO_PASS" | sudo -S mkdir -p $DEPLOY_DIR
+              echo "$SUDO_PASS" | sudo -S chown -R $USER:$USER $DEPLOY_DIR
+              cd $DEPLOY_DIR
 
-              # Clone or pull repository using token
+              # Clone or update repository
               if [ ! -d ".git" ]; then
                 git clone -b main https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git .
               else
@@ -61,35 +76,42 @@ jobs:
                 git pull https://$GITHUB_TOKEN@github.com/i11labs/i11labs_webpage.git main
               fi
 
-              # Install dependencies and build
-              npm install
-              npm run build
+              # Write .env file for Docker Compose
+              echo "HOST_PORT=3016" > .env
+              echo "CONTAINER_NAME=i11labs-webpage-prod" >> .env
 
-              # Serve static export using PM2
-              if ! command -v pm2 &>/dev/null; then
-                echo "$SUDO_PASS" | sudo -S npm install -g pm2
+              # Security scans before building
+              npm install --legacy-peer-deps
+              npm install @emotion/react --legacy-peer-deps
+
+              if ! command -v eslint &>/dev/null; then
+                npm install -g eslint
+              fi
+              npx eslint . --ext .js,.jsx,.ts,.tsx || true
+
+              npm audit --audit-level=moderate || true
+
+              # Trivy installation and scan
+              if ! command -v trivy &>/dev/null; then
+                wget https://github.com/aquasecurity/trivy/releases/download/v0.67.2/trivy_0.67.2_Linux-64bit.deb
+                sudo dpkg -i trivy_0.67.2_Linux-64bit.deb
+              fi
+              trivy fs --exit-code 1 --severity CRITICAL,HIGH $DEPLOY_DIR || true
+
+              # Snyk scan
+              if [ ! -z "$SNYK_TOKEN" ]; then
+                npm install -g snyk
+                snyk auth $SNYK_TOKEN
+                snyk test || true
               fi
 
-              pm2 delete i11labs-webpage 2>/dev/null || true
-              pm2 start "npx serve -s out -l 3011" --name i11labs-webpage
-              pm2 save
-              pm2 startup systemd -u $USER --hp /home/$USER 2>/dev/null || true
+              # Build and run using Docker Compose
+              echo "$SUDO_PASS" | sudo -S docker-compose down || true 
+              echo "$SUDO_PASS" | sudo -S docker-compose build --no-cache 
+              echo "$SUDO_PASS" | sudo -S docker-compose up -d 
 
-              # PM2 logrotate setup
-              pm2 install pm2-logrotate --silent 2>/dev/null || true
-              pm2 set pm2-logrotate:max_size 10M
-              pm2 set pm2-logrotate:retain 14
-              pm2 set pm2-logrotate:compress true
-              pm2 set pm2-logrotate:rotateInterval "0 0 * * *"
-              pm2 save
+              # Verify running container
+              echo "$SUDO_PASS" | sudo -S docker ps --filter "name=i11labs-webpage-prod"
 
-              # Test and reload Nginx
-              echo "Testing Nginx configuration..."
-              echo "$SUDO_PASS" | sudo -S nginx -t
-
-              echo "Reloading Nginx..."
-              echo "$SUDO_PASS" | sudo -S systemctl reload nginx
-
-              echo "Production deployment completed successfully."
-              pm2 list
+              echo "Production Deployment Completed Successfully"
           EOF
