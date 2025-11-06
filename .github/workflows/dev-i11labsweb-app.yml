@@ -104,9 +104,9 @@ jobs:
               fi
 
               # Build and run using Docker Compose
-              echo "$SUDO_PASS" | sudo -S docker compose down || true
-              echo "$SUDO_PASS" | sudo -S docker compose build --no-cache
-              echo "$SUDO_PASS" | sudo -S docker compose up -d
+              echo "$SUDO_PASS" | sudo -S docker-compose down || true
+              echo "$SUDO_PASS" | sudo -S docker-compose build --no-cache
+              echo "$SUDO_PASS" | sudo -S docker-compose up -d
 
               # Verify running container
               echo "$SUDO_PASS" | sudo -S docker ps --filter "name=i11labs-webpage-dev"
