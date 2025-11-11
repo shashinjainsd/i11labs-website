@@ -1293,14 +1293,12 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 </div>
 
                 {/* reCAPTCHA Section */}
-                <div className={styles.detailRow} style={{ marginTop: "1.5rem", padding: "1rem", background: "#f8f9fa", borderRadius: "8px" }}>
+                <div className={styles.detailsRow} style={{ marginTop: "1.5rem", padding: "1rem", background: "#ffffffff", borderRadius: "8px" }}>
                   <div className={styles.iconLabelValue}>
-                    <div style={{ width: "20px", margin: "8px" }}></div>
                     <div
                       className={styles.labelValue}
                       style={{ display: "flex", flexDirection: "column", width: "100%" }}
                     >
-                      <span className={styles.detailLabel}>Security Verification *</span>
                       <div className={styles.detailValueContainer}>
                         <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
                           <ReCAPTCHA

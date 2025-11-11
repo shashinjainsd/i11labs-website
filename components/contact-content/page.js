@@ -14,7 +14,7 @@ import {
   Youtube,
 } from "lucide-react";
 import BookingSidebar from "../booking-sidebar/page.js";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
 // import { toast } from "react-toastify";
 
@@ -23,7 +23,24 @@ const Contact = () => {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [captcha, setCaptcha] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const recaptchaRef = useRef(null);
+
+  // Check if mobile on component mount and window resize
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    // Check initially
+    checkMobile();
+
+    // Add event listener for window resize
+    window.addEventListener('resize', checkMobile);
+
+    // Cleanup
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const validationSchema = Yup.object({
     firstname: Yup.string()
@@ -418,26 +435,36 @@ const Contact = () => {
                       )}
                     </div>
                     
-                    {/* reCAPTCHA - Frontend Only Protection */}
-                    <div className="col-12 col-md-12 col-xl-12 px-3">
+                    {/* reCAPTCHA - Mobile Responsive */}
+                    <div className="col-12 col-md-12 col-xl-12 px-0">
                       <div className="form_group d-flex justify-content-center">
-                        <ReCAPTCHA
-                          name="recaptcha"
-                          ref={recaptchaRef}
-                          sitekey="6LeNbFArAAAAAOtVkChGhNBRP-0UCFOfmPn5Wcca"
-                          onChange={(value) => {
-                            formik.setFieldValue("recaptcha", value);
-                            setCaptcha(false); // Clear any previous errors
+                        <div 
+                          className="recaptcha-wrapper"
+                          style={{
+                            width: '100%',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            overflow: 'hidden'
                           }}
-                          onExpired={() => {
-                            console.log("reCAPTCHA expired");
-                            formik.setFieldValue("recaptcha", "");
-                          }}
-                          onErrored={() => {
-                            console.error("reCAPTCHA error");
-                            formik.setFieldValue("recaptcha", "");
-                          }}
-                        />
+                        >
+                          <ReCAPTCHA
+                            name="recaptcha"
+                            ref={recaptchaRef}
+                            sitekey="6LeNbFArAAAAAOtVkChGhNBRP-0UCFOfmPn5Wcca"
+                            onChange={(value) => {
+                              formik.setFieldValue("recaptcha", value);
+                              setCaptcha(false); // Clear any previous errors
+                            }}
+                            onExpired={() => {
+                              console.log("reCAPTCHA expired");
+                              formik.setFieldValue("recaptcha", "");
+                            }}
+                            onErrored={() => {
+                              console.error("reCAPTCHA error");
+                              formik.setFieldValue("recaptcha", "");
+                            }}
+                          />
+                        </div>
                       </div>
                       {formik.errors.recaptcha && captcha && (
                         <div className="text-danger text-center w-100 pt-2" style={{ fontSize: "0.8rem" }}>
@@ -765,6 +792,108 @@ const Contact = () => {
         isOpen={isBookingOpen}
         onClose={() => setIsBookingOpen(false)}
       />
+
+      {/* Add CSS for mobile reCAPTCHA with image puzzle support */}
+      <style jsx global>{`
+        /* Mobile responsiveness for reCAPTCHA */
+        @media (max-width: 767px) {
+          /* Main reCAPTCHA container */
+          .g-recaptcha {
+            transform: scale(0.9);
+            transform-origin: center center;
+            width: 100% !important;
+            overflow: hidden !important;
+          }
+          
+          /* Image challenge modal - make it mobile friendly */
+          .rc-anchor-light {
+            background: white !important;
+          }
+          
+          /* Ensure the challenge popup fits on mobile */
+          .g-recaptcha-popup {
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+          }
+          
+          /* Image grid in challenges */
+          .rc-imageselect-table {
+            width: 100% !important;
+            max-width: 300px !important;
+          }
+          
+          .rc-imageselect-tile {
+            width: 80px !important;
+            height: 80px !important;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .g-recaptcha {
+            transform: scale(0.85);
+          }
+          
+          .rc-imageselect-tile {
+            width: 70px !important;
+            height: 70px !important;
+          }
+          
+          /* Challenge instructions */
+          .rc-imageselect-desc {
+            font-size: 14px !important;
+            padding: 10px !important;
+          }
+        }
+        
+        @media (max-width: 360px) {
+          .g-recaptcha {
+            transform: scale(0.8);
+          }
+          
+          .rc-imageselect-tile {
+            width: 60px !important;
+            height: 60px !important;
+          }
+        }
+        
+        /* Special handling for image challenge popup */
+        @media (max-width: 767px) {
+          /* Make the challenge popup responsive */
+          iframe[src*="api2/bframe"] {
+            width: 100% !important;
+            max-width: 100vw !important;
+          }
+          
+          /* Challenge container */
+          .rc-default-challenge {
+            padding: 10px !important;
+          }
+          
+          /* Image grid container */
+          .rc-imageselect-challenge {
+            max-width: 100% !important;
+            overflow-x: hidden !important;
+          }
+          
+          /* Submit button in challenges */
+          .rc-button-default {
+            padding: 12px 20px !important;
+            font-size: 16px !important;
+          }
+        }
+        
+        /* Prevent horizontal scrolling during challenges */
+        body.recaptcha-popup-open {
+          overflow: hidden !important;
+          position: fixed !important;
+          width: 100% !important;
+        }
+        
+        /* Ensure proper z-index for mobile */
+        .grecaptcha-badge {
+          z-index: 1000 !important;
+        }
+      `}</style>
     </>
   );
 };
