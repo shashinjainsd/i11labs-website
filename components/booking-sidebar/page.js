@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -22,6 +21,7 @@ import {
   Share2,
 } from "lucide-react";
 import styles from "./sidebar.module.css";
+import ReCAPTCHA from "react-google-recaptcha";
 
 const BookingSidebar = ({ isOpen, onClose }) => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -42,12 +42,16 @@ const BookingSidebar = ({ isOpen, onClose }) => {
     service: "",
     date: "",
     time: "",
+    recaptcha: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingField, setEditingField] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [captcha, setCaptcha] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState("");
 
   const sidebarRef = useRef(null);
+  const recaptchaRef = useRef(null);
 
   // Validation functions
   const validateEmail = (email) => {
@@ -110,6 +114,11 @@ const BookingSidebar = ({ isOpen, onClose }) => {
           error = "Time selection is required";
         }
         break;
+      case "recaptcha":
+        if (!value.trim()) {
+          error = "Please complete the security verification";
+        }
+        break;
       default:
         break;
     }
@@ -142,6 +151,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       service: validateField("service", formData.service),
       date: validateField("date", formData.date),
       time: validateField("time", formData.time),
+      recaptcha: validateField("recaptcha", recaptchaToken),
     };
 
     setFormErrors(errors);
@@ -169,6 +179,35 @@ const BookingSidebar = ({ isOpen, onClose }) => {
     setFormErrors((prev) => ({
       ...prev,
       [field]: error,
+    }));
+  };
+
+  // reCAPTCHA handlers
+  const handleRecaptchaChange = (token) => {
+    console.log("reCAPTCHA completed with token:", token);
+    setRecaptchaToken(token);
+    setFormErrors((prev) => ({
+      ...prev,
+      recaptcha: "",
+    }));
+    setCaptcha(false);
+  };
+
+  const handleRecaptchaExpired = () => {
+    console.log("reCAPTCHA expired");
+    setRecaptchaToken("");
+    setFormErrors((prev) => ({
+      ...prev,
+      recaptcha: "Security check expired. Please verify again.",
+    }));
+  };
+
+  const handleRecaptchaError = () => {
+    console.error("reCAPTCHA error");
+    setRecaptchaToken("");
+    setFormErrors((prev) => ({
+      ...prev,
+      recaptcha: "Security check failed. Please try again.",
     }));
   };
 
@@ -319,6 +358,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
   const handleSubmit = async () => {
   try {
     setIsSubmitting(true);
+    setCaptcha(true);
     
     // Final validation before submission
     if (!validateAllFields()) {
@@ -326,7 +366,6 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       return;
     }
 
-    // Prepare the data for API
     const bookingData = {
       firstName: formData.firstName.trim(),
       lastName: formData.lastName.trim(),
@@ -337,7 +376,6 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       time: formData.time,
     };
 
-    // Send data to API
     const response = await fetch(
       "https://www.i11labs.com/i11nodeemail/api/emailService/i11appointment",
       // "http://localhost:5002/api/emailService/i11appointment", 
@@ -386,10 +424,19 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       service: "",
       date: "",
       time: "",
+      recaptcha: "",
     });
     setEditingField(null);
     setCurrentMonth(new Date());
     setIsSubmitting(false);
+    setRecaptchaToken("");
+    setCaptcha(false);
+    
+    // Reset reCAPTCHA
+    if (recaptchaRef.current) {
+      recaptchaRef.current.reset();
+    }
+    
     onClose();
   };
 
@@ -867,7 +914,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
             </div>
           )}
 
-          {/* Step 4: Review & Confirm */}
+          {/* Step 4: Review & Confirm with reCAPTCHA */}
           {currentStep === 4 && (
             <div className={styles.stepContent}>
               <div className={styles.stepHeader}>
@@ -1245,6 +1292,35 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                   </div>
                 </div>
 
+                {/* reCAPTCHA Section */}
+                <div className={styles.detailRow} style={{ marginTop: "1.5rem", padding: "1rem", background: "#f8f9fa", borderRadius: "8px" }}>
+                  <div className={styles.iconLabelValue}>
+                    <div style={{ width: "20px", margin: "8px" }}></div>
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column", width: "100%" }}
+                    >
+                      <span className={styles.detailLabel}>Security Verification *</span>
+                      <div className={styles.detailValueContainer}>
+                        <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+                          <ReCAPTCHA
+                            ref={recaptchaRef}
+                            sitekey="6LeNbFArAAAAAOtVkChGhNBRP-0UCFOfmPn5Wcca"
+                            onChange={handleRecaptchaChange}
+                            onExpired={handleRecaptchaExpired}
+                            onErrored={handleRecaptchaError}
+                          />
+                        </div>
+                        {formErrors.recaptcha && captcha && (
+                          <span className={styles.errorText} style={{ textAlign: "center", display: "block", marginTop: "0.5rem" }}>
+                            {formErrors.recaptcha}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <div
                   className={styles.detailRow}
                   style={{ background: "#2F88511A", marginTop: "2rem" }}
@@ -1281,7 +1357,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 <button 
                   onClick={handleSubmit} 
                   className={styles.primaryButton}
-                  disabled={isSubmitting || Object.values(formErrors).some(error => error !== "")}
+                  disabled={isSubmitting || Object.values(formErrors).some(error => error !== "") || !recaptchaToken}
                 >
                   {isSubmitting ? "Booking..." : "Confirm Booking"}
                   {!isSubmitting && <CheckCircle2 />}
