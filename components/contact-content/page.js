@@ -1,7 +1,6 @@
 "use client";
 import styles from "../../app/page.module.css";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
 import { useFormik } from "formik";
@@ -15,11 +14,16 @@ import {
   Youtube,
 } from "lucide-react";
 import BookingSidebar from "../booking-sidebar/page.js";
-import { useState } from "react";
+import { useState, useRef } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
+// import { toast } from "react-toastify";
 
 const Contact = () => {
   const router = useRouter();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [captcha, setCaptcha] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const recaptchaRef = useRef(null);
 
   const validationSchema = Yup.object({
     firstname: Yup.string()
@@ -38,11 +42,11 @@ const Contact = () => {
     phonenumber: Yup.string()
       .min(10, "Please enter a valid phone number")
       .max(20, "Please enter a valid phone number")
-      // .matches(/^[0-9]{10}$/, 'Please enter a valid 10-digit phone number')
       .required("Please enter a phone number"),
     message: Yup.string()
       .required("Please fill out this field")
       .min(5, "Minimum 5 characters"),
+    recaptcha: Yup.string().required("Please complete the reCAPTCHA verification"),
   });
 
   const formik = useFormik({
@@ -52,11 +56,22 @@ const Contact = () => {
       emailaddress: "",
       phonenumber: "",
       message: "",
+      recaptcha: "",
     },
     validationSchema,
     onSubmit: async (values) => {
+      setIsSubmitting(true);
+      setCaptcha(true);
+      
+      // Frontend reCAPTCHA validation only
+      if (!values.recaptcha) {
+        setIsSubmitting(false);
+        return;
+      }
+
       try {
-        console.log("", values);
+        // console.log("Submitting form with reCAPTCHA token:", values.recaptcha);
+        
         const response = await fetch(
           "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
           // "http://localhost:5002/api/emailService/i11contact", //local use
@@ -65,29 +80,47 @@ const Contact = () => {
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify(values),
+            body: JSON.stringify({
+              firstname: values.firstname,
+              lastname: values.lastname,
+              emailaddress: values.emailaddress,
+              phonenumber: values.phonenumber,
+              message: values.message,
+            }),
           }
         );
 
         const res = await response.json();
-        console.log("", res);
+        console.log("Server response:", res);
 
-        if (res.status === "Ok" || res.message === "Email Sent Successfully") {
-          document.getElementById("contactform").reset();
-          console.log("");
-          router
-            .push("/contact-thank")
-            .then(() => {
-              console.log("");
-            })
-            .catch((err) => {
-              console.error("", err);
-            });
+        if (res.status === "SUCCESS" || res.message === "Email sent successfully") {
+          // Reset form and reCAPTCHA
+          formik.resetForm();
+          if (recaptchaRef.current) {
+            recaptchaRef.current.reset();
+          }
+          setCaptcha(false);
+          
+          // toast.success("Message sent successfully!", { position: "top-right" });
+          
+          // Redirect to thank you page
+          router.push("/contact-thank");
         } else {
-          console.error("", res.message);
+          throw new Error(res.message || "Failed to send message");
         }
       } catch (error) {
-        console.error("", error);
+        console.error("Submission error:", error);
+        // toast.error(error.message || "Failed to send message. Please try again.", { 
+        //   position: "top-right" 
+        // });
+        
+        // Reset reCAPTCHA on error
+        if (recaptchaRef.current) {
+          recaptchaRef.current.reset();
+        }
+        formik.setFieldValue("recaptcha", "");
+      } finally {
+        setIsSubmitting(false);
       }
     },
   });
@@ -110,7 +143,7 @@ const Contact = () => {
       <div className="container-fluid" style={{ backgroundColor: "#ffffffff" }}>
         <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
           <div className="row gy-4 py-5">
-            {/* Card 1 */}
+            {/* Card 1 - Email */}
             <div className="col-12 col-md-4">
               <div
                 className="p-4 h-100"
@@ -149,7 +182,7 @@ const Contact = () => {
               </div>
             </div>
 
-            {/* Card 2 */}
+            {/* Card 2 - Phone */}
             <div className="col-12 col-md-4">
               <div
                 className="p-4 h-100"
@@ -169,7 +202,7 @@ const Contact = () => {
                   }}
                 />
                 <p className={`${styles.para5} mb-0`}>Call Us</p>
-                <p className={`${styles.para3} pt-1`}>+1 (510) 857-9196</p>
+                <p className={`${styles.para3} pt-1`}>+1 (510) 857-9196</p>
                 <div className="row justify-content-center">
                   <div className="col-12 col-md-12 col-xl-12 pt-4 pt-xl-3">
                     <a
@@ -188,8 +221,7 @@ const Contact = () => {
               </div>
             </div>
 
-            {/* Card 3 */}
-            {/* Card 3 - Updated Book Appointment Card */}
+            {/* Card 3 - Appointment */}
             <div className="col-12 col-md-4">
               <div
                 className="p-4 h-100"
@@ -228,7 +260,7 @@ const Contact = () => {
         </div>
       </div>
 
-      {/* Send Us a Message */}
+      {/* Send Us a Message Form */}
       <div className="container-fluid" style={{ backgroundColor: "#ffffffff" }}>
         <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
           <div className="row mb-1 justify-content-center">
@@ -243,7 +275,6 @@ const Contact = () => {
           </div>
 
           <div className="row gy-4 py-1 justify-content-center">
-            {/* Card 1 */}
             <div className="col-12 col-md-8">
               <div
                 className="p-4 h-100"
@@ -259,21 +290,22 @@ const Contact = () => {
                   autoComplete="off"
                 >
                   <div className="row d-flex justify-content-evenly">
+                    {/* First Name */}
                     <div className="col-12 col-md-6 col-xl-6 px-3">
                       <div className="form_group">
                         <label htmlFor="firstname" className="form-label">
-                          First Name
+                          First Name *
                         </label>
                         <input
                           type="text"
                           className="form-control"
                           placeholder="First Name"
-                          aria-label="First name"
                           name="firstname"
                           autoComplete="off"
                           value={formik.values.firstname}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
+                          disabled={isSubmitting}
                         />
                       </div>
                       {formik.errors.firstname && formik.touched.firstname && (
@@ -282,10 +314,12 @@ const Contact = () => {
                         </p>
                       )}
                     </div>
+
+                    {/* Last Name */}
                     <div className="col-12 col-md-6 col-xl-6 px-3">
                       <div className="form_group">
                         <label htmlFor="lastname" className="form-label">
-                          Last Name
+                          Last Name *
                         </label>
                         <input
                           type="text"
@@ -296,6 +330,7 @@ const Contact = () => {
                           value={formik.values.lastname}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
+                          disabled={isSubmitting}
                         />
                       </div>
                       {formik.errors.lastname && formik.touched.lastname && (
@@ -304,10 +339,12 @@ const Contact = () => {
                         </p>
                       )}
                     </div>
+
+                    {/* Email */}
                     <div className="col-12 col-md-6 col-xl-6 px-3">
                       <div className="form_group">
                         <label htmlFor="emailaddress" className="form-label">
-                          Email Address
+                          Email Address *
                         </label>
                         <input
                           type="email"
@@ -318,6 +355,7 @@ const Contact = () => {
                           value={formik.values.emailaddress}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
+                          disabled={isSubmitting}
                         />
                       </div>
                       {formik.errors.emailaddress &&
@@ -327,20 +365,23 @@ const Contact = () => {
                           </p>
                         )}
                     </div>
+
+                    {/* Phone */}
                     <div className="col-12 col-md-6 col-xl-6 px-3">
                       <div className="form_group">
                         <label htmlFor="phonenumber" className="form-label">
-                          Phone Number
+                          Phone Number *
                         </label>
                         <input
                           type="tel"
                           className="form-control"
-                          placeholder="Phone No"
+                          placeholder="Phone Number"
                           autoComplete="off"
                           name="phonenumber"
                           value={formik.values.phonenumber}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
+                          disabled={isSubmitting}
                         />
                       </div>
                       {formik.errors.phonenumber &&
@@ -350,23 +391,24 @@ const Contact = () => {
                           </p>
                         )}
                     </div>
+
+                    {/* Message */}
                     <div className="col-12 col-md-12 col-xl-12 px-3">
                       <div className="form_group">
                         <label htmlFor="message" className="form-label">
-                          Message
+                          Message *
                         </label>
                         <textarea
-                          type="text"
                           className="form-control"
-                          id="exampleFormControlTextarea1"
                           name="message"
                           placeholder="Tell us more about your project or inquiry..."
                           autoComplete="off"
                           value={formik.values.message}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
-                          rows="3"
+                          rows="4"
                           style={{ resize: "none" }}
+                          disabled={isSubmitting}
                         ></textarea>
                       </div>
                       {formik.errors.message && formik.touched.message && (
@@ -375,16 +417,56 @@ const Contact = () => {
                         </p>
                       )}
                     </div>
+                    
+                    {/* reCAPTCHA - Frontend Only Protection */}
+                    <div className="col-12 col-md-12 col-xl-12 px-3">
+                      <div className="form_group d-flex justify-content-center">
+                        <ReCAPTCHA
+                          name="recaptcha"
+                          ref={recaptchaRef}
+                          sitekey="6LeNbFArAAAAAOtVkChGhNBRP-0UCFOfmPn5Wcca"
+                          onChange={(value) => {
+                            formik.setFieldValue("recaptcha", value);
+                            setCaptcha(false); // Clear any previous errors
+                          }}
+                          onExpired={() => {
+                            console.log("reCAPTCHA expired");
+                            formik.setFieldValue("recaptcha", "");
+                          }}
+                          onErrored={() => {
+                            console.error("reCAPTCHA error");
+                            formik.setFieldValue("recaptcha", "");
+                          }}
+                        />
+                      </div>
+                      {formik.errors.recaptcha && captcha && (
+                        <div className="text-danger text-center w-100 pt-2" style={{ fontSize: "0.8rem" }}>
+                          {formik.errors.recaptcha}
+                        </div>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Submit Button */}
                   <div className="row justify-content-center">
                     <div className="col-12 col-md-12 col-xl-12 pt-4 pt-xl-3">
                       <button
-                        className={`${styles.btn1} `}
+                        className={`${styles.btn1} ${isSubmitting ? 'opacity-50 pe-none' : ''}`}
                         type="submit"
-                        htef="#"
+                        disabled={isSubmitting}
                       >
-                        Let's Connect
+                        {isSubmitting ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                            Sending...
+                          </>
+                        ) : (
+                          "Let's Connect"
+                        )}
                       </button>
+                      <p className="text-muted text-center mt-2 small">
+                        Your information is secure and protected
+                      </p>
                     </div>
                   </div>
                 </form>
@@ -394,12 +476,13 @@ const Contact = () => {
         </div>
       </div>
 
+      {/* Rest of your existing components remain exactly the same */}
+      {/* Visit Us Section */}
       <div className="container-fluid" style={{ backgroundColor: "#ffffffff" }}>
         <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
           <div className="row gy-4 py-5">
-            {/* Card 1 */}
             <div className="col-12 col-md-6">
-              {/* Google Map - Dallas Location */}
+              {/* Google Maps - unchanged */}
               <div
                 style={{
                   width: "100%",
@@ -436,7 +519,7 @@ const Contact = () => {
               </div>
             </div>
 
-            {/* Visit Us */}
+            {/* Visit Us - unchanged */}
             <div className="col-12 col-md-6">
               <div className="h-100" style={{ backgroundColor: "#ffffffff" }}>
                 <p className={`${styles.para5} mb-0`}>
@@ -580,6 +663,7 @@ const Contact = () => {
         </div>
       </div>
 
+      {/* Social Media Section - unchanged */}
       <main className="d-none d-lg-block py-5" data-aos="fade-up">
         <div
           className={`${styles.bgimage} container-fluid py-5 `}
@@ -631,7 +715,7 @@ const Contact = () => {
         </div>
       </main>
 
-      {/* Mobile version */}
+      {/* Mobile Social Media - unchanged */}
       <div className="d-block d-md-none py-4" data-aos="fade-up">
         <div
           className={`${styles.bgimage} container-fluid py-4 `}
@@ -684,4 +768,5 @@ const Contact = () => {
     </>
   );
 };
+
 export default Contact;
