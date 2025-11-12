@@ -1,10 +1,13 @@
 /* Hero Section */
 .heroSection {
-  background: linear-gradient(rgba(253, 253, 253, 0.952), rgba(0, 0, 0, 0.5)),
+  background: 
+    linear-gradient(to bottom, rgb(255, 255, 255) 0%, rgba(255,255,255,0) 40%),
+   linear-gradient(#2a2f46b2, #2a2f46b2),
     url("/images/i11fleet/i11fleet-banner.jpg") no-repeat center center;
-  background-color: #2a2f46b2;
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
+  
   height: 80vh;
   display: flex;
   align-items: center;
@@ -12,17 +15,6 @@
   text-align: center;
   color: #f0f4f7;
   position: relative;
-}
-
-.heroSection::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #2a2f46b2;
-  z-index: 1;
 }
 
 .heroContent {

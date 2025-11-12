@@ -181,7 +181,15 @@ export default function Home() {
                   <div className="d-none d-lg-block">
                     <div
                       className="Hideimage"
-                      style={{ backgroundColor: "#FFFFFF" }}
+                      style={{
+                        background: `
+      linear-gradient(to bottom, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 40%),
+      url(${Bnrimage.src})
+    `,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        backgroundRepeat: "no-repeat",
+                      }}
                     >
                       <Image
                         src={Bnrimage}
@@ -189,8 +197,10 @@ export default function Home() {
                         loading="eager"
                         alt="i11Fleet Banner"
                         title="i11Fleet"
+                        style={{ opacity: 0 }} 
                       />
                     </div>
+
                     <div
                       className="carousel-caption p-5 carousalSliderleft"
                       id="carousel1"
@@ -204,7 +214,8 @@ export default function Home() {
                         <p className={`${styles.paragraph}`}>
                           Managing fleets is complex. Drivers, brokers, clients,
                           deliveries - it all needs to work together. That’s
-                          where <span style={{ color: "#F71735" }}>i</span>11Fleet comes in.
+                          where <span style={{ color: "#F71735" }}>i</span>
+                          11Fleet comes in.
                         </p>
                       </div>
                       <div className="pt-3">
@@ -239,7 +250,9 @@ export default function Home() {
                           <p className={`${styles.paragraph}`}>
                             Managing fleets is complex. Drivers, brokers,
                             clients, deliveries - it all needs to work together.
-                            That’s where <span style={{ color: "#F71735" }}>i</span>11Fleet comes in.
+                            That’s where{" "}
+                            <span style={{ color: "#F71735" }}>i</span>11Fleet
+                            comes in.
                           </p>
                         </div>
                         <div className="pt-3">
@@ -278,7 +291,9 @@ export default function Home() {
                           <p className={`${styles.paragraph}`}>
                             Managing fleets is complex. Drivers, brokers,
                             clients, deliveries - it all needs to work together.
-                            That’s where <span style={{ color: "#F71735" }}>i</span>11Fleet comes in.
+                            That’s where{" "}
+                            <span style={{ color: "#F71735" }}>i</span>11Fleet
+                            comes in.
                           </p>
                         </div>
                         <div className="pt-3">
@@ -698,7 +713,9 @@ export default function Home() {
               style={{ borderRight: "1px solid #C1D1E0", padding: "1.25rem" }}
             >
               <div>
-                <p className={`${styles.para1}`}><span style={{ color: "#F71735" }}>i</span>11Fleet</p>
+                <p className={`${styles.para1}`}>
+                  <span style={{ color: "#F71735" }}>i</span>11Fleet
+                </p>
                 <p className={`${styles.para3}`}>
                   Managing fleets is complex. Drivers, brokers, clients,
                   deliveries - it all needs to work together. That’s where
@@ -815,7 +832,9 @@ export default function Home() {
             <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
               <div className="card">
                 <div className="card-bodyies">
-                  <p className={`${styles.para1}`}><span style={{ color: "#F71735" }}>i</span>11Fleet</p>
+                  <p className={`${styles.para1}`}>
+                    <span style={{ color: "#F71735" }}>i</span>11Fleet
+                  </p>
                   <p className={`${styles.para3}`}>
                     Managing fleets is complex. Drivers, brokers, clients,
                     deliveries—it all needs to work together. That’s where
