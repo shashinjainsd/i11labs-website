@@ -46,6 +46,8 @@ const BookingSidebar = ({ isOpen, onClose }) => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingField, setEditingField] = useState(null);
+  const [editValue, setEditValue] = useState("");
+
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [captcha, setCaptcha] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState("");
@@ -61,7 +63,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
 
   const validatePhone = (phone) => {
     const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
-    return phoneRegex.test(phone.replace(/[\s\-\(\)]/g, ''));
+    return phoneRegex.test(phone.replace(/[\s\-\(\)]/g, ""));
   };
 
   const validateName = (name) => {
@@ -135,10 +137,10 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       phone: validateField("phone", formData.phone),
     };
 
-    setFormErrors(prev => ({ ...prev, ...errors }));
+    setFormErrors((prev) => ({ ...prev, ...errors }));
 
     // Check if all fields are valid (no errors)
-    return !Object.values(errors).some(error => error !== "");
+    return !Object.values(errors).some((error) => error !== "");
   };
 
   // Validate all fields for review step
@@ -157,13 +159,13 @@ const BookingSidebar = ({ isOpen, onClose }) => {
     setFormErrors(errors);
 
     // Check if all fields are valid (no errors)
-    return !Object.values(errors).some(error => error !== "");
+    return !Object.values(errors).some((error) => error !== "");
   };
 
   // Handle input change with validation
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    
+
     // Clear error when user starts typing
     if (formErrors[field]) {
       setFormErrors((prev) => ({
@@ -347,7 +349,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
         return;
       }
     }
-    
+
     if (currentStep < 5) setCurrentStep(currentStep + 1);
   };
 
@@ -356,54 +358,60 @@ const BookingSidebar = ({ isOpen, onClose }) => {
   };
 
   const handleSubmit = async () => {
-  try {
-    setIsSubmitting(true);
-    setCaptcha(true);
-    
-    // Final validation before submission
-    if (!validateAllFields()) {
+    try {
+      setIsSubmitting(true);
+      setCaptcha(true);
+
+      // Final validation before submission
+      if (!validateAllFields()) {
+        setIsSubmitting(false);
+        return;
+      }
+
+      const bookingData = {
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        service: formData.service,
+        date: formData.date,
+        time: formData.time,
+      };
+
+      const response = await fetch(
+        "https://www.i11labs.com/i11nodeemail/api/emailService/i11appointment",
+        // "http://localhost:5002/api/emailService/i11appointment",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(bookingData),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || `HTTP error! status: ${response.status}`
+        );
+      }
+
+      console.log("Booking successful:", result);
+
+      // Proceed to success step
+      nextStep();
+    } catch (error) {
+      console.error("Booking failed:", error);
+      alert(
+        error.message ||
+          "There was an error booking your appointment. Please try again."
+      );
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-
-    const bookingData = {
-      firstName: formData.firstName.trim(),
-      lastName: formData.lastName.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
-      service: formData.service,
-      date: formData.date,
-      time: formData.time,
-    };
-
-    const response = await fetch(
-      "https://www.i11labs.com/i11nodeemail/api/emailService/i11appointment",
-      // "http://localhost:5002/api/emailService/i11appointment", 
-      {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(bookingData),
-    });
-
-    const result = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(result.message || `HTTP error! status: ${response.status}`);
-    }
-
-    console.log("Booking successful:", result);
-    
-    // Proceed to success step
-    nextStep();
-  } catch (error) {
-    console.error("Booking failed:", error);
-    alert(error.message || "There was an error booking your appointment. Please try again.");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+  };
 
   const resetForm = () => {
     setCurrentStep(1);
@@ -431,30 +439,48 @@ const BookingSidebar = ({ isOpen, onClose }) => {
     setIsSubmitting(false);
     setRecaptchaToken("");
     setCaptcha(false);
-    
+
     // Reset reCAPTCHA
     if (recaptchaRef.current) {
       recaptchaRef.current.reset();
     }
-    
+
     onClose();
   };
 
   // Edit functionality for review step
   const startEdit = (field) => {
     setEditingField(field);
+    setEditValue(formData[field]); // Load existing value into temp state
+  };
+
+  const saveEditedValue = () => {
+    if (!editingField) return;
+
+    // Save updated value
+    setFormData((prev) => ({ ...prev, [editingField]: editValue }));
+
+    // Validate
+    const error = validateField(editingField, editValue);
+    setFormErrors((prev) => ({
+      ...prev,
+      [editingField]: error,
+    }));
+
+    // Exit edit mode
+    setEditingField(null);
   };
 
   const handleFieldEdit = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    
+
     // Validate the field when editing in review step
     const error = validateField(field, value);
     setFormErrors((prev) => ({
       ...prev,
       [field]: error,
     }));
-    
+
     setEditingField(null);
   };
 
@@ -550,7 +576,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     className={formErrors.firstName ? styles.inputError : ""}
                   />
                   {formErrors.firstName && (
-                    <span className={styles.errorText}>{formErrors.firstName}</span>
+                    <span className={styles.errorText}>
+                      {formErrors.firstName}
+                    </span>
                   )}
                 </div>
 
@@ -567,7 +595,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     className={formErrors.lastName ? styles.inputError : ""}
                   />
                   {formErrors.lastName && (
-                    <span className={styles.errorText}>{formErrors.lastName}</span>
+                    <span className={styles.errorText}>
+                      {formErrors.lastName}
+                    </span>
                   )}
                 </div>
 
@@ -610,7 +640,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     !formData.lastName ||
                     !formData.email ||
                     !formData.phone ||
-                    Object.values(formErrors).some(error => error !== "")
+                    Object.values(formErrors).some((error) => error !== "")
                   }
                   className={styles.primaryButton}
                 >
@@ -768,7 +798,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
               </div>
 
               {formErrors.service && (
-                <div style={{ marginTop: '1rem' }}>
+                <div style={{ marginTop: "1rem" }}>
                   <span className={styles.errorText}>{formErrors.service}</span>
                 </div>
               )}
@@ -802,7 +832,10 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 {/* Calendar Section */}
                 <label>Select Date *</label>
                 {formErrors.date && (
-                  <span className={styles.errorText} style={{ display: 'block', marginBottom: '0.5rem' }}>
+                  <span
+                    className={styles.errorText}
+                    style={{ display: "block", marginBottom: "0.5rem" }}
+                  >
                     {formErrors.date}
                   </span>
                 )}
@@ -860,7 +893,10 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 <div className={styles.formGroup}>
                   <label>Select Time *</label>
                   {formErrors.time && (
-                    <span className={styles.errorText} style={{ display: 'block', marginBottom: '0.5rem' }}>
+                    <span
+                      className={styles.errorText}
+                      style={{ display: "block", marginBottom: "0.5rem" }}
+                    >
                       {formErrors.time}
                     </span>
                   )}
@@ -933,7 +969,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     >
                       <span className={styles.detailLabel}>First Name</span>
                       <div className={styles.detailValueContainer}>
-                        {editingField === "firstName" ? (
+                        {/* {editingField === "firstName" ? (
                           <div>
                             <input
                               type="text"
@@ -948,7 +984,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                               autoFocus
                             />
                             {formErrors.firstName && (
-                              <span className={styles.errorText}>{formErrors.firstName}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.firstName}
+                              </span>
                             )}
                           </div>
                         ) : (
@@ -957,7 +995,39 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                               {formData.firstName}
                             </span>
                             {formErrors.firstName && (
-                              <span className={styles.errorText}>{formErrors.firstName}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.firstName}
+                              </span>
+                            )}
+                          </div>
+                        )} */}
+                        {editingField === "firstName" ? (
+                          <div>
+                            <input
+                              type="text"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)} // Keep typing
+                              onBlur={saveEditedValue} // Save only on blur
+                              autoFocus
+                              className={`${styles.editInput} ${
+                                formErrors.firstName ? styles.inputError : ""
+                              }`}
+                            />
+                            {formErrors.firstName && (
+                              <span className={styles.errorText}>
+                                {formErrors.firstName}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formData.firstName}
+                            </span>
+                            {formErrors.firstName && (
+                              <span className={styles.errorText}>
+                                {formErrors.firstName}
+                              </span>
                             )}
                           </div>
                         )}
@@ -988,18 +1058,18 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                           <div>
                             <input
                               type="text"
-                              value={formData.lastName}
-                              onChange={(e) =>
-                                handleFieldEdit("lastName", e.target.value)
-                              }
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)} // Keep typing
+                              onBlur={saveEditedValue} // Save only on blur
+                              autoFocus
                               className={`${styles.editInput} ${
                                 formErrors.lastName ? styles.inputError : ""
                               }`}
-                              onBlur={() => setEditingField(null)}
-                              autoFocus
                             />
                             {formErrors.lastName && (
-                              <span className={styles.errorText}>{formErrors.lastName}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.lastName}
+                              </span>
                             )}
                           </div>
                         ) : (
@@ -1008,7 +1078,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                               {formData.lastName}
                             </span>
                             {formErrors.lastName && (
-                              <span className={styles.errorText}>{formErrors.lastName}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.lastName}
+                              </span>
                             )}
                           </div>
                         )}
@@ -1039,18 +1111,18 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                           <div>
                             <input
                               type="email"
-                              value={formData.email}
-                              onChange={(e) =>
-                                handleFieldEdit("email", e.target.value)
-                              }
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)} // Keep typing
+                              onBlur={saveEditedValue} // Save only on blur
+                              autoFocus
                               className={`${styles.editInput} ${
                                 formErrors.email ? styles.inputError : ""
                               }`}
-                              onBlur={() => setEditingField(null)}
-                              autoFocus
                             />
                             {formErrors.email && (
-                              <span className={styles.errorText}>{formErrors.email}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.email}
+                              </span>
                             )}
                           </div>
                         ) : (
@@ -1059,7 +1131,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                               {formData.email}
                             </span>
                             {formErrors.email && (
-                              <span className={styles.errorText}>{formErrors.email}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.email}
+                              </span>
                             )}
                           </div>
                         )}
@@ -1090,18 +1164,18 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                           <div>
                             <input
                               type="tel"
-                              value={formData.phone}
-                              onChange={(e) =>
-                                handleFieldEdit("phone", e.target.value)
-                              }
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)} // Keep typing
+                              onBlur={saveEditedValue} // Save only on blur
+                              autoFocus
                               className={`${styles.editInput} ${
                                 formErrors.phone ? styles.inputError : ""
                               }`}
-                              onBlur={() => setEditingField(null)}
-                              autoFocus
                             />
                             {formErrors.phone && (
-                              <span className={styles.errorText}>{formErrors.phone}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.phone}
+                              </span>
                             )}
                           </div>
                         ) : (
@@ -1110,7 +1184,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                               {formData.phone}
                             </span>
                             {formErrors.phone && (
-                              <span className={styles.errorText}>{formErrors.phone}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.phone}
+                              </span>
                             )}
                           </div>
                         )}
@@ -1140,15 +1216,13 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                         {editingField === "service" ? (
                           <div>
                             <select
-                              value={formData.service}
-                              onChange={(e) =>
-                                handleFieldEdit("service", e.target.value)
-                              }
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              onBlur={saveEditedValue}
+                              autoFocus
                               className={`${styles.serviceSelect} ${
                                 formErrors.service ? styles.inputError : ""
                               }`}
-                              onBlur={() => setEditingField(null)}
-                              autoFocus
                             >
                               <option value="">Select a service</option>
                               {services.map((service) => (
@@ -1157,8 +1231,11 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                                 </option>
                               ))}
                             </select>
+
                             {formErrors.service && (
-                              <span className={styles.errorText}>{formErrors.service}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.service}
+                              </span>
                             )}
                           </div>
                         ) : (
@@ -1167,7 +1244,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                               {formData.service}
                             </span>
                             {formErrors.service && (
-                              <span className={styles.errorText}>{formErrors.service}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.service}
+                              </span>
                             )}
                           </div>
                         )}
@@ -1198,18 +1277,19 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                           <div>
                             <input
                               type="date"
-                              value={formData.date}
-                              onChange={(e) =>
-                                handleFieldEdit("date", e.target.value)
-                              }
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              onBlur={saveEditedValue}
+                              autoFocus
                               className={`${styles.editInput} ${
                                 formErrors.date ? styles.inputError : ""
                               }`}
-                              onBlur={() => setEditingField(null)}
-                              autoFocus
                             />
+
                             {formErrors.date && (
-                              <span className={styles.errorText}>{formErrors.date}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.date}
+                              </span>
                             )}
                           </div>
                         ) : (
@@ -1218,7 +1298,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                               {formatDate(formData.date)}
                             </span>
                             {formErrors.date && (
-                              <span className={styles.errorText}>{formErrors.date}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.date}
+                              </span>
                             )}
                           </div>
                         )}
@@ -1248,15 +1330,13 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                         {editingField === "time" ? (
                           <div>
                             <select
-                              value={formData.time}
-                              onChange={(e) =>
-                                handleFieldEdit("time", e.target.value)
-                              }
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              onBlur={saveEditedValue}
+                              autoFocus
                               className={`${styles.editInput} ${
                                 formErrors.time ? styles.inputError : ""
                               }`}
-                              onBlur={() => setEditingField(null)}
-                              autoFocus
                             >
                               <option value="">Select a time</option>
                               {timeSlots.map((time) => (
@@ -1265,8 +1345,11 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                                 </option>
                               ))}
                             </select>
+
                             {formErrors.time && (
-                              <span className={styles.errorText}>{formErrors.time}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.time}
+                              </span>
                             )}
                           </div>
                         ) : (
@@ -1275,7 +1358,9 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                               {formData.time}
                             </span>
                             {formErrors.time && (
-                              <span className={styles.errorText}>{formErrors.time}</span>
+                              <span className={styles.errorText}>
+                                {formErrors.time}
+                              </span>
                             )}
                           </div>
                         )}
@@ -1293,14 +1378,32 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 </div>
 
                 {/* reCAPTCHA Section */}
-                <div className={styles.detailsRow} style={{ marginTop: "1.5rem", padding: "1rem", background: "#ffffffff", borderRadius: "8px" }}>
+                <div
+                  className={styles.detailsRow}
+                  style={{
+                    marginTop: "1.5rem",
+                    padding: "1rem",
+                    background: "#ffffffff",
+                    borderRadius: "8px",
+                  }}
+                >
                   <div className={styles.iconLabelValue}>
                     <div
                       className={styles.labelValue}
-                      style={{ display: "flex", flexDirection: "column", width: "100%" }}
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        width: "100%",
+                      }}
                     >
                       <div className={styles.detailValueContainer}>
-                        <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            width: "100%",
+                          }}
+                        >
                           <ReCAPTCHA
                             ref={recaptchaRef}
                             sitekey="6LeNbFArAAAAAOtVkChGhNBRP-0UCFOfmPn5Wcca"
@@ -1310,7 +1413,14 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                           />
                         </div>
                         {formErrors.recaptcha && captcha && (
-                          <span className={styles.errorText} style={{ textAlign: "center", display: "block", marginTop: "0.5rem" }}>
+                          <span
+                            className={styles.errorText}
+                            style={{
+                              textAlign: "center",
+                              display: "block",
+                              marginTop: "0.5rem",
+                            }}
+                          >
                             {formErrors.recaptcha}
                           </span>
                         )}
@@ -1352,10 +1462,14 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                   <ArrowLeft />
                   Back
                 </button>
-                <button 
-                  onClick={handleSubmit} 
+                <button
+                  onClick={handleSubmit}
                   className={styles.primaryButton}
-                  disabled={isSubmitting || Object.values(formErrors).some(error => error !== "") || !recaptchaToken}
+                  disabled={
+                    isSubmitting ||
+                    Object.values(formErrors).some((error) => error !== "") ||
+                    !recaptchaToken
+                  }
                 >
                   {isSubmitting ? "Booking..." : "Confirm Booking"}
                   {!isSubmitting && <CheckCircle2 />}
