@@ -44,6 +44,120 @@ return(
                                             
                                         </ul> 
                                     </p>
+                                    
+
+                                   <p className={`${styles.subheading} mt-5 mb-0`}>Location Data Collection and Usage</p>
+                                          
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>What Location Data We Collect</p>
+                                    <p className={`${styles.content} mb-0`}>i11fleet collects the following types of location data:
+                                        <ul>
+                                            <li>Real-time GPS coordinates (precise location data)</li>
+                                            <li>Location history during active trips and deliveries</li>
+                                            <li>Background location data even when the app is closed or not in use</li>
+                                            <li>Route information and navigation data</li>
+                                            <li>Geographic coordinates from pickup and delivery locations</li>
+                                            
+                                        </ul> 
+                                    </p>
+
+
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>When We Collect Location Data</p>
+                                    <p className={`${styles.content} mb-0`}>We collect location data in the following scenarios:
+                                        <ul>
+                                            <li>When you start a trip or delivery</li>
+                                            <li>Continuously throughout the duration of active trips</li>
+                                            <li>When the app is running in the background or the device is locked</li>
+                                            <li>When location tracking is enabled for fleet management purposes</li>
+                                            <li>During route navigation and delivery tracking</li>
+         
+                                        </ul> 
+                                    </p>
+
+       
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>How We Use Location Data</p>
+                                    <p className={`${styles.content} mb-0`}>
+                                        i11fleet collects location data to enable real-time fleet tracking and route monitoring even when the app is closed or not in use. This data is used for:
+                                        <ul>
+                                            <li>Real-time vehicle tracking and monitoring: Track the current location of vehicles in your fleet</li>
+                                            <li>Trip progress monitoring: Monitor ongoing deliveries and track completion status</li>
+                                            <li>Delivery status updates: Provide real-time updates to customers and dispatchers</li>
+                                            <li>Service area verification: Confirm pickup and delivery locations</li>
+                                            <li>Geofencing capabilities: Trigger actions when vehicles enter or exit specific areas</li>
+                                        </ul>
+                                    </p>
+
+
+
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>Background Location Collection</p>
+                                    <p className={`${styles.content} mb-0`}>Important: We collect location data even when the app is closed or not in use to provide continuous fleet tracking throughout work trips. This ensures:
+                                        <ul>
+                                            <li>Accurate and uninterrupted route monitoring</li>
+                                            <li>Real-time location updates to fleet managers and dispatchers</li>
+                                            <li>Complete trip history and documentation</li>
+                                            <li>Compliance with delivery schedules</li>
+                                            <li>Emergency location assistance if needed</li>
+                                        </ul>
+                                    </p>
+
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>Stopping Background Location Tracking</p>
+                                    <p className={`${styles.content} mb-0`}>Background location tracking automatically stops when:
+                                    <ul>
+                                        <li>The driver closes or completes the ticket/trip</li>
+                                        <li>The trip is marked as finished in the app</li>
+                                        <li>You manually disable location tracking in the app</li>
+                                        <li>You revoke location permissions in your device settings</li>
+                                    </ul>
+                                    </p>
+
+
+
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>Location Data Sharing</p>
+                                    <p className={`${styles.content} mb-0`}>
+                                        <ul>
+                                            <li>Fleet managers and authorized dispatchers can view driver locations in real-time for operational purposes</li>
+                                            <li>Location data is transmitted to our secure servers for trip monitoring and record-keeping</li>
+                                            <li>Third-party mapping services (such as Google Maps) process location data to provide navigation features</li>
+                                            <li>Service providers who assist in operating our services may access location data under strict confidentiality agreements</li>
+                                        </ul>
+                                    </p>
+
+
+
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>We DO NOT:</p>
+                                    <p className={`${styles.content} mb-0`}>
+                                        <ul>
+                                            <li>Sell your location data to any third parties</li>
+                                            <li>Share location data with advertisers</li>
+                                            <li>Use location data for advertising purposes</li>
+                                            <li>Share your location with unauthorized parties</li>
+                                        </ul>
+                                    </p>
+
+
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>Location Data Security</p>
+                                    <p className={`${styles.content} mb-0`}>
+                                        We implement industry-standard security measures to protect your location data:
+                                        <ul>
+                                            <li>All location data is encrypted using HTTPS/TLS during transmission</li>
+                                            <li>Data is stored on secure cloud servers with enterprise-grade encryption</li>
+                                            <li>Access to location data is restricted to authorized personnel only</li>
+                                            <li>Regular security audits and vulnerability assessments</li>
+                                            <li>Secure authentication and access controls</li>
+                                        </ul>
+                                    </p>
+
+
+
+
+                                    <p className={`${styles.subheading} mt-5 mb-0`}>Location Permission Requirements</p>
+                                    <p className={`${styles.content} mb-0`}>
+                                        To use i11fleet's fleet tracking features, you must grant the following permissions:
+                                        <ul>
+                                            <li>When In Use Location Permission: Required for basic location features</li>
+                                            <li>Always/Background Location Permission: Required for continuous fleet tracking when the app is not actively in use</li>
+                                        </ul>
+                                    </p>
+
 
                                     <p className={`${styles.subheading} mt-5 mb-0`}>Disclosure of Your Information </p>
                                     <p className={`${styles.content} mb-0`}>We do not sell or rent your personal information to third parties. We may share your information in the following circumstances:
