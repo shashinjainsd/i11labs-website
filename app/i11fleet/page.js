@@ -108,8 +108,8 @@ export default function i11fleet() {
               borderRadius: "12px",
               padding: "8px",
               marginBottom: "4rem",
-              transform: "translateZ(0)", // Add this
-              backfaceVisibility: "hidden", // Add this
+              transform: "translateZ(0)",
+              backfaceVisibility: "hidden", 
             }}
           >
             <div className="col-12 col-md-10 col-lg-8 d-flex justify-content-center">
