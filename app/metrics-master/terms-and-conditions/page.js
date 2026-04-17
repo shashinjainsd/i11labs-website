@@ -266,6 +266,19 @@ export default function TermsAndConditions() {
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
 
+    const handleSidebarClick = (id) => {
+    // If the section is collapsed, open it first
+    if (!openSections.includes(id)) {
+      toggle(id);
+    }
+    // Small delay so the section has time to start opening before we scroll
+    setTimeout(() => {
+      document
+        .getElementById(`section-${id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
+
   return (
     <div className={styles.page}>
       {/* HEADER */}
@@ -298,7 +311,7 @@ export default function TermsAndConditions() {
           <h4>SECTIONS</h4>
           <ol>
             {sections.map((s) => (
-              <li key={s.id} onClick={() => toggle(s.id)}>
+              <li key={s.id} onClick={() => handleSidebarClick(s.id)}>
                 {s.title}
               </li>
             ))}
@@ -310,7 +323,7 @@ export default function TermsAndConditions() {
           {sections.map((s) => {
             const isOpen = openSections.includes(s.id);
             return (
-              <div key={s.id} className={styles.section}>
+              <div key={s.id} id={`section-${s.id}`} className={styles.section}>
                 {/* Section header — click toggles open/closed */}
                 <div
                   className={styles.sectionHeader}

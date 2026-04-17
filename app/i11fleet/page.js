@@ -55,7 +55,7 @@ export default function i11fleet() {
   return (
     <>
       {/* Hero Section */}
-      <div className="container-fluid ">
+      <div className="container-fluid" data-aos="fade-up">
         <div className="row">
           <div className="col p-0">
             <div className={styles.heroSection}>
@@ -89,7 +89,7 @@ export default function i11fleet() {
       {/* Demo Video */}
       <div
         className="container-fluid pt-5 mt-5"
-        style={{ background: "#FFFFFF" }}
+        style={{ background: "#FFFFFF" }} data-aos="fade-up"
       >
         <div className="container">
           <div className="row justify-content-center text-center mb-5">
@@ -146,7 +146,7 @@ export default function i11fleet() {
       {/* <VideoModal /> */}
 
       {/* Why We Built Section */}
-      <div className={styles.whyWeBuiltSection}>
+      <div className={styles.whyWeBuiltSection} data-aos="fade-up">
         <div className={styles.whyWeBuiltContainer}>
           {/* Title */}
           <h2 className={styles.whyWeBuiltTitle}>
@@ -292,7 +292,7 @@ export default function i11fleet() {
       {/* Features Section */}
       <div
         className="container-fluid pt-5 mt-5"
-        style={{ background: "#FFFFFF" }}
+        style={{ background: "#FFFFFF" }} data-aos="fade-up"
       >
         <div className="container">
           <div className="row justify-content-center text-center mb-5">
@@ -400,7 +400,7 @@ export default function i11fleet() {
       </div>
 
       {/* Platform Section */}
-      <div className="container pt-5 mt-5 mb-5">
+      <div className="container pt-5 mt-5 mb-5" data-aos="fade-up">
         <div className="row justify-content-center text-center mb-5">
           <div className="col-12">
             <h2 className={styles.heading}>
@@ -488,7 +488,7 @@ export default function i11fleet() {
       </div>
 
       {/* Edge Section */}
-      <div className={styles.edgeSection}>
+      <div className={styles.edgeSection} data-aos="fade-up">
         <div className="container py-5">
           <div className="row justify-content-center text-center">
             <div className="col-12">

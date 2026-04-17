@@ -146,6 +146,7 @@
 /* ── SECTION ── */
 .section {
   margin-bottom: 36px;
+  scroll-margin-top: 120px;
 }
 
 .sectionHeader {
@@ -440,5 +441,6 @@
 
   .section {
     margin-bottom: 28px;
+    scroll-margin-top: 120px;
   }
 }
