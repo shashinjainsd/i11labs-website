@@ -343,7 +343,7 @@ export default function Home() {
 
         <div className="row py-lg-5 py-3" data-aos="fade-up">
           <div className="col-lg-4 col-md-6 col-12 text-end">
-            <Link href="/i11fleet">
+            <Link href="https://i11fleet.com" target="_blank" rel="noreferrer">
               <Image
                 src={i11}
                 className="img-fluid"
@@ -422,7 +422,7 @@ export default function Home() {
                     </button>
                   </div>
                 </div>
-                <Link href="/i11fleet">
+                <Link href="https://i11fleet.com" target="_blank" rel="noreferrer" >
                   <Image
                     src={i11}
                     className="pt-md-5 pt-4"
