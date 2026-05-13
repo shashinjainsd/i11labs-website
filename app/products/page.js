@@ -220,9 +220,14 @@ export default function Home() {
                       </div>
                       <div className="pt-3">
                         <button className="viewall2 ps-0">
-                          <Link href="/i11fleet" className="viewallvoiletlink2">
-                            Know More
-                          </Link>
+                          <Link
+  href="https://i11fleet.com"
+  target="_blank"
+  rel="noreferrer"
+  className="viewallvoiletlink"
+>
+  Know More
+</Link>
                         </button>
                       </div>
                     </div>
@@ -258,11 +263,13 @@ export default function Home() {
                         <div className="pt-3">
                           <button className="viewall2 ps-0">
                             <Link
-                              href="/i11fleet"
-                              className="viewallvoiletlink2"
-                            >
-                              Know More
-                            </Link>
+  href="https://i11fleet.com"
+  target="_blank"
+  rel="noreferrer"
+  className="viewallvoiletlink"
+>
+  Know More
+</Link>
                           </button>
                         </div>
                       </div>
@@ -299,11 +306,13 @@ export default function Home() {
                         <div className="pt-3">
                           <button className="viewall2 ps-0">
                             <Link
-                              href="/i11fleet"
-                              className="viewallvoiletlink2"
-                            >
-                              Know More
-                            </Link>
+  href="https://i11fleet.com"
+  target="_blank"
+  rel="noreferrer"
+  className="viewallvoiletlink"
+>
+  Know More
+</Link>
                           </button>
                         </div>
                       </div>
@@ -725,7 +734,12 @@ export default function Home() {
 
               <div className="mt-auto pt-3">
                 <button className="viewall ps-0">
-                  <Link href="/i11fleet" className="viewallvoiletlink">
+                  <Link
+                    href="https://i11fleet.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="viewallvoiletlink"
+                  >
                     Know More
                   </Link>
                 </button>
@@ -780,7 +794,9 @@ export default function Home() {
 
         <div className="row py-lg-5 py-3" data-aos="fade-up">
           <div className="col-lg-4 col-md-6 col-12 text-end">
-            <Link href="/i11fleet">
+            <Link href="https://i11fleet.com"
+  target="_blank"
+  rel="noreferrer">
               <Image
                 src={i11}
                 className="img-fluid"
@@ -842,13 +858,20 @@ export default function Home() {
                   </p>
                   <div className="pt-md-2 pt-2">
                     <button className="viewall ps-0">
-                      <Link href="/i11fleet" className="viewallvoiletlink">
-                        Know More
-                      </Link>
+                      <Link
+  href="https://i11fleet.com"
+  target="_blank"
+  rel="noreferrer"
+  className="viewallvoiletlink"
+>
+  Know More
+</Link>
                     </button>
                   </div>
                 </div>
-                <Link href="/i11fleet">
+                <Link href="https://i11fleet.com"
+  target="_blank"
+  rel="noreferrer">
                   <Image
                     src={i11}
                     className="pt-md-5 pt-4"

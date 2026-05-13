@@ -283,9 +283,14 @@ export default function Home() {
 
               <div className="mt-auto pt-3">
                 <button className="viewall ps-0">
-                  <Link href="/i11fleet" className="viewallvoiletlink">
-                    Know More
-                  </Link>
+                  <Link
+  href="https://i11fleet.com"
+  target="_blank"
+  rel="noreferrer"
+  className="viewallvoiletlink"
+>
+  Know More
+</Link>
                 </button>
               </div>
             </div>
@@ -406,9 +411,14 @@ export default function Home() {
                   </p>
                   <div className="pt-md-2 pt-2">
                     <button className="viewall ps-0">
-                      <Link href="/i11fleet" className="viewallvoiletlink">
-                        Know More
-                      </Link>
+                      <Link
+  href="https://i11fleet.com"
+  target="_blank"
+  rel="noreferrer"
+  className="viewallvoiletlink"
+>
+  Know More
+</Link>
                     </button>
                   </div>
                 </div>

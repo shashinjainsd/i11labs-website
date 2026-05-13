@@ -76,7 +76,7 @@ export default function Footer() {
                       </div>
 
                       <div className={`${style.footercontent} pt-3`}>
-                        <Link href="/i11fleet" className={style.commonlink}>
+                        <Link href="https://i11fleet.com" target="_blank" rel="noreferrer" className={style.commonlink}>
                           <span style={{ color: "#F71735" }}>i</span>11Fleet
                         </Link>
                       </div>
