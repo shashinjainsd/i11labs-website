@@ -935,15 +935,22 @@ overflow: hidden;
 
 /* AI integration and developement */
 .bg-ai {
-  background: url("../public/images/AI/AI Integration@2x.png") no-repeat;
+  /* background: url("../public/images/AI/AInewimage.png") no-repeat; */
+  background: 
+    linear-gradient(to bottom, rgb(255, 255, 255) 0%, rgba(255,255,255,0) 35%),
+    url("../public/images/AI/AInewimage.png") no-repeat center center;
   background-size: 100% 100%;
   padding: 20% 10% 3% 10%;
 }
 .bg-ai-mb {
-  background: url("../public/images/AI/AI Integration and Development.png")
-    no-repeat;
-  background-size: 100% 100%;
+  background: 
+    linear-gradient(to bottom, rgb(255, 255, 255) 0%, rgba(255,255,255,0) 35%),
+    url("../public/images/AI/AInewimage.png") no-repeat center center;;
   padding: 27% 10% 3% 10%;
+  height: 60vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .accordion-body {
