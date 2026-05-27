@@ -300,7 +300,7 @@ const operationalImpact = [
       {/* carousel */}
       <div className='container-fluid'>
         <div className='row'>
-          <div className='col p-0'>
+          <div className='col p-0' data-aos="fade-up">
             <div className="bg-ai d-none d-sm-block">
               <h1 className={`${styles.banner_text} mt-5`}>AI Integration &amp; Operational Intelligence</h1>
             </div>
@@ -314,7 +314,7 @@ const operationalImpact = [
       {/* ── AI Removes Operational Friction section ── */}
       <div className="container-fluid px-3" style={{ backgroundColor: "#F0F4F7" }}>
         <div className="container pt-md-5 pt-3 pb-md-5 pb-4 mx-auto" data-aos="fade-up">
-          <div className="row mb-md-5 mb-4">
+          <div className="row mb-md-5 mb-4" data-aos="fade-up">
             <div className="col-12 col-md-6 py-2">
               <div className={`${styles.vr}`}>
                 <h2 className={`${styles.heading} ps-4 mb-0`}>AI That Removes</h2>
@@ -329,10 +329,10 @@ const operationalImpact = [
               </p>
             </div>
           </div>
-          <div className={styles.beforeAfterWrapper}>
+          <div className={styles.beforeAfterWrapper} >
 
   {/* BEFORE */}
-  <div className={styles.beforeCol}>
+  <div className={styles.beforeCol} data-aos="fade-up">
     <p className={`${styles.colLabel} mb-3`}>BEFORE</p>
 
     <div className="d-flex flex-column gap-2">
@@ -346,7 +346,7 @@ const operationalImpact = [
   </div>
 
   {/* CENTER ARROW */}
-  <div className={styles.arrowCol}>
+  <div className={styles.arrowCol} data-aos="fade-up">
     <div className={styles.dashedArrow}>
       <span className={styles.dashedLine}></span>
       <span className={styles.arrowHead}>&#8250;</span>
@@ -354,7 +354,7 @@ const operationalImpact = [
   </div>
 
   {/* AFTER */}
-  <div className={styles.afterCol}>
+  <div className={styles.afterCol} data-aos="fade-up">
     <p className={`${styles.colLabel} mb-3`}>AFTER</p>
 
     <div className="d-flex flex-column gap-2">
@@ -375,8 +375,8 @@ const operationalImpact = [
 
       {/* ── The Shift section ── */}
       <div className="container-fluid px-3" style={{ backgroundColor: "#ffffff" }}>
-        <div className="container pt-md-5 pt-4 pb-md-5 pb-4 mx-auto" data-aos="fade-up">
-          <div className="row mb-md-4 mb-4 align-items-start">
+        <div className="container pt-md-5 pt-4 pb-md-5 pb-4 mx-auto">
+          <div className="row mb-md-4 mb-4 align-items-start" data-aos="fade-up">
             <div className="col-12 col-md-4 py-2">
               <div className={`${styles.vr}`}>
                 <h2 className={`${styles.heading} ps-4 mb-0`}>The</h2>
@@ -389,7 +389,7 @@ const operationalImpact = [
               </p>
             </div>
           </div>
-          <div className="row">
+          <div className="row" data-aos="fade-up">
             <div className="col-12 col-md-6 pe-md-3 mb-5 mb-md-0">
               <p className={`${styles.shiftColLabel} mb-2`}>TRADITIONAL OPERATIONS</p>
               <h3 className={`${styles.shiftColHeading} mb-2`}>
@@ -693,31 +693,43 @@ const operationalImpact = [
         </div>
 
         {/* Center: Concentric circles diagram */}
-        <div className="col-12 col-md-4 d-flex justify-content-center align-items-center py-4 py-md-0">
-          <div className={`${styles.coreWrapper}`}>
-            <svg
-              viewBox="0 0 320 320"
-              xmlns="http://www.w3.org/2000/svg"
-              className={`${styles.coreSvg}`}
-            >
-              {/* Outer circle */}
-              <circle cx="160" cy="160" r="150" fill="#FFFFFF01" stroke="#E5E4E3" strokeWidth="1" />
-              {/* Middle circle */}
-              <circle cx="160" cy="160" r="115" fill="#FAFAF7" stroke="#E5E4E3" strokeWidth="1" />
-              {/* Inner circle */}
-              <circle cx="160" cy="160" r="80" fill="#ffffff" stroke="#E5E4E3" strokeWidth="1" />
-            </svg>
-            {/* Center text overlay */}
-            <div className={`${styles.coreLabelWrapper}`}>
-              <p className={`${styles.coreLabel}`}>CORE</p>
-              <p className={`${styles.coreTitle}`}>Operational<br />Intelligence Engine</p>
-              <div className={`${styles.coreLearning}`}>
-                <span className={`${styles.coreLearningDot}`}></span>
-                <span className={`${styles.coreLearningText}`}>Continuously learning</span>
-              </div>
+        {/* Center: Circle UI */}
+<div className="col-12 col-md-4 d-flex justify-content-center align-items-center py-4 py-md-0">
+  <div className={styles.coreWrapper}>
+
+    {/* OUTER */}
+    <div className={styles.outerCircle}>
+
+      {/* MIDDLE */}
+      <div className={styles.middleCircle}>
+
+        {/* INNER */}
+        <div className={styles.innerCircle}>
+
+          <div className={styles.coreContent}>
+            <p className={styles.coreLabel}>CORE</p>
+
+            <p className={styles.coreTitle}>
+              Operational
+              <br />
+              Intelligence Engine
+            </p>
+
+            <div className={styles.coreLearning}>
+              <span className={styles.coreLearningDot}></span>
+
+              <span className={styles.coreLearningText}>
+                Continuously learning
+              </span>
             </div>
           </div>
+
         </div>
+      </div>
+    </div>
+
+  </div>
+</div>
 
         {/* Right: Outputs */}
         <div className="col-12 col-md-4">
