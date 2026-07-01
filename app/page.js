@@ -10,6 +10,9 @@ import "slick-carousel/slick/slick-theme.css";
 import DTI from "../public/images/home/new/DumpTruckIt1.png";
 import FTL from "../public/images/home/new/feedsToLeads.png";
 import i11 from "../public/images/home/new/i11fleet.png";
+import SNG from "../public/images/home/new/scan-n-go.png";
+import AIO from "../public/images/home/new/aiops-platform.png";
+import OPR from "../public/images/home/new/aiops-operation-layer.png";
 import React, { createRef, Suspense } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -277,7 +280,7 @@ export default function Home() {
                 <p className={`${styles.para3}`}>
                   Managing fleets is complex. Drivers, brokers, clients,
                   deliveries - it all needs to work together. That’s where
-                  i11Fleet comes in.
+                  <span style={{ color: "#F71735" }}>i</span>11Fleet comes in.
                 </p>
               </div>
 
@@ -501,6 +504,255 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {/* CBRE Section */}
+      <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
+        <div className="row gap-5">
+          <div className="col-12 col-lg-6 py-2 ">
+            <div className={`${styles.vr}`}>
+              <h2 className={`${styles.headingai} ps-4 mb-0`}>Building the Next Generation</h2>
+              <h2 className={`${styles.headingai} ps-4`}>of Enterprise AI Operations</h2>
+              <p className={`${styles.subheading} ps-4 mb-0`}>Our AI Solutions</p>
+            </div>
+          </div>
+          <div className="col-12 col-lg-5 py-2 pt-md-3 pt-2 pt-lg-0">
+            <p className={`${styles.paragraphai} pt-md-4 pt-2`}>
+              Not just ideas. Working AI-powered solutions designed to solve real operational challenges across facilities, infrastructure, and enterprise operations. 
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="container py-lg-5 py-3 d-lg-block d-none">
+        <div className="row align-items-stretch" data-aos="fade-up">
+          <div className="col-lg-4 col-md-6 col-12">
+            <div
+              className="d-flex flex-column h-100"
+              style={{ borderRight: "1px solid #C1D1E0", padding: "1.25rem" }}
+            >
+              <div>
+                <p className={`${styles.paragraph1}`}>
+                  Scan-N-Go
+                </p>
+                <p className={`${styles.paragraph3}`}>
+                  Scan any asset—from laptops and printers to HVAC systems and elevators—and instantly report, track, and resolve issues through AI-assisted workflows. 
+                </p>
+              </div>
+
+              <div className="mt-auto pt-3">
+                <button className="viewall ps-0">
+                  <Link
+                    href="/"
+                    className="viewallvoiletlink"
+                  >
+                    See How It Works
+                  </Link>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-4 col-md-6 col-12">
+            <div
+              className="d-flex flex-column h-100"
+              style={{ borderRight: "1px solid #C1D1E0", padding: "1.25rem" }}
+            >
+              <div>
+                <p className={`${styles.paragraph1}`}>Unified AIOps Platform</p>
+                <p className={`${styles.paragraph3}`}>
+                  A centralized AI operations layer that helps teams detect anomalies, analyze logs, identify root causes, automate workflows, and accelerate incident resolution.
+                </p>
+              </div>
+              <div className="mt-auto pt-3">
+                <button className="viewall ps-0">
+                  <Link href="/" className="viewallvoiletlink">
+                    See How It Works
+                  </Link>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-4 col-md-6 col-12">
+            <div
+              className="d-flex flex-column h-100"
+              style={{ borderRight: "1px solid #C1D1E0", padding: "1.25rem" }}
+            >
+              <div>
+                <p className={`${styles.paragraph1}`}>Agentic AI Operations Layer</p>
+                <p className={`${styles.paragraph3}`}>
+                  An orchestration layer connecting enterprise platforms, communication channels, cloud environments, and operational workflows through autonomous AI agents.
+                </p>
+              </div>
+              <div className="mt-auto pt-3">
+                <button className="viewall ps-0">
+                  <Link href="/" className="viewallvoiletlink">
+                    See How It Works
+                  </Link>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row py-lg-5 py-3" data-aos="fade-up">
+          <div className="col-lg-4 col-md-6 col-12 text-center">
+            {/* <Link href="https://i11fleet.com" target="_blank" rel="noreferrer"> */}
+              <Image
+                src={SNG}
+                className="img-fluid"
+                width={200}
+                height={190}
+                alt="Scan-N-Go"
+                title="Scan-N-Go"
+              />
+            {/* </Link> */}
+          </div>
+
+          <div className="col-lg-4 col-md-6 col-12 text-center">
+            {/* <Link href="/feeds-to-leads"> */}
+              <Image
+                src={AIO}
+                className="img-fluid"
+                width={300}
+                height={190}
+                alt="AI Ops Platform"
+                title="AI Ops Platform"
+              />
+            {/* </Link> */}
+          </div>
+
+          <div className="col-lg-4 col-md-6 col-12 text-center">
+            {/* <Link href="/dti-dumptruckit"> */}
+              <Image
+                src={OPR}
+                className="img-fluid"
+                width={300}
+                height={248}
+                alt="Operational AI Layer"
+                title="Operational AI Layer"
+              />
+            {/* </Link> */}
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="container py-lg-5 py-4 d-block d-lg-none"
+        data-aos="fade-up"
+      >
+        <div className="row">
+          <div
+            className="d-flex"
+            style={{ overflowX: "scroll", scrollbarWidth: "none" }}
+          >
+            <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
+              <div className="card">
+                <div className="card-bodyies">
+                  <p className={`${styles.paragraph1}`}>
+                    Scan-N-Go
+                  </p>
+                  <p className={`${styles.paragraph3}`}>
+                    Scan any asset—from laptops and printers to HVAC systems and elevators—and instantly report, track, and resolve issues through AI-assisted workflows.
+                  </p>
+                  <div className="pt-md-2 pt-2">
+                    <button className="viewall ps-0">
+                      <Link
+                        href="/"
+                        className="viewallvoiletlink"
+                      >
+                        See How It Works
+                      </Link>
+                    </button>
+                  </div>
+                </div>
+                {/* <Link href="https://i11fleet.com" target="_blank" rel="noreferrer" > */}
+                <div className="text-center">
+                  <Image
+                    src={SNG}
+                    className="pt-md-5 pt-4"
+                    style={{ marginTop: "90px" }}
+                    width={212}
+                    height={258}
+                    alt="Scan-N-Go"
+                    title="Scan-N-Go"
+                  />
+                {/* </Link> */}
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
+              <div className="card">
+                <div className="card-bodyies">
+                  <p className={`${styles.paragraph1}`}>Unified AIOps Platform</p>
+                  <p className={`${styles.paragraph3}`}>
+                    A centralized AI operations layer that helps teams detect anomalies, analyze logs, identify root causes, automate workflows, and accelerate incident resolution.
+                  </p>
+                  <div className="pt-md-2 pt-2 ">
+                    <button className="viewall ps-0">
+                      <Link
+                        href="/"
+                        className="viewallvoiletlink"
+                      >
+                        See How It Works
+                      </Link>
+                    </button>
+                  </div>
+                </div>
+                {/* <Link href="/feeds-to-leads"> */}
+                 <div className="text-center">
+                  <Image
+                    src={AIO}
+                    className="pt-md-5 pt-5"
+                    style={{ marginTop: "90px" }}
+                    width={308}
+                    height={278}
+                    alt="AI Ops Platform"
+                    title="AI Ops Platform"
+                  />
+                {/* </Link> */}
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
+              <div className="card">
+                <div className="card-bodyies">
+                  <p className={`${styles.paragraph1}`}>Agentic AI Operations Layer</p>
+                  <p className={`${styles.paragraph3}`}>
+                    An orchestration layer connecting enterprise platforms, communication channels, cloud environments, and operational workflows through autonomous AI agents.
+                  </p>
+                  <div className="pt-md-2 pt-2">
+                    <button className="viewall ps-0">
+                      <Link
+                        href="/"
+                        className="viewallvoiletlink"
+                      >
+                        See How It Works
+                      </Link>
+                    </button>
+                  </div>
+                </div>
+                {/* <Link href="/dti-dumptruckit"> */}
+                 <div className="text-center">
+                  <Image
+                    src={OPR}
+                    className="pt-md-5 pt-4"
+                    style={{ marginTop: "90px" }}
+                    width={308}
+                    height={258}
+                    alt="Operational AI Layer"
+                    title="Operational AI Layer"
+                  />
+                {/* </Link> */}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
 
       {/* OUR SERVICE OFFERING */}
       <div className={`${styles.desktopbg} container-fluid py-3`}>

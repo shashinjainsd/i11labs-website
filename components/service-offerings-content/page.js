@@ -1481,7 +1481,7 @@ export default function ServiceOfferings() {
             color="#F71735"
             style={{ backgroundColor: "#ffffff", margin: "12px" }}
           />
-          At i11Labs, We Take Complete Accountability and Execute Without
+          At <span className="text-danger">i</span>11Labs, We Take Complete Accountability and Execute Without
           Compromising Quality, Innovation and Creativity
         </p>
       </div>
@@ -1494,7 +1494,7 @@ export default function ServiceOfferings() {
             color="#F71735"
             style={{ backgroundColor: "#ffffff", margin: "12px 0px" }}
           />
-          At i11Labs, We Take Complete Accountability and Execute Without
+          At <span className="text-danger">i</span>11Labs, We Take Complete Accountability and Execute Without
           Compromising Quality, Innovation and Creativity
         </p>
       </div>
