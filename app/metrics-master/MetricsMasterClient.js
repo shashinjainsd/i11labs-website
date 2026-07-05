@@ -480,7 +480,7 @@ export default function MetricsMasterClient() {
             MetricsMaster helps organizations build trusted metrics for the AI era.
             Start with a pilot and see results quickly.
           </p>
-          <button className={styles.ctaButton}>START YOUR PILOT</button>
+          <p className={styles.ctaButton}>START YOUR PILOT</p>
         </div>
       </div>
     </>

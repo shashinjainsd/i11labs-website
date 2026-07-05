@@ -539,7 +539,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="mt-auto pt-3">
+              {/* <div className="mt-auto pt-3">
                 <button className="viewall ps-0">
                   <Link
                     href="/"
@@ -548,7 +548,7 @@ export default function Home() {
                     See How It Works
                   </Link>
                 </button>
-              </div>
+              </div> */}
             </div>
           </div>
 
@@ -563,13 +563,13 @@ export default function Home() {
                   A centralized AI operations layer that helps teams detect anomalies, analyze logs, identify root causes, automate workflows, and accelerate incident resolution.
                 </p>
               </div>
-              <div className="mt-auto pt-3">
+              {/* <div className="mt-auto pt-3">
                 <button className="viewall ps-0">
                   <Link href="/" className="viewallvoiletlink">
                     See How It Works
                   </Link>
                 </button>
-              </div>
+              </div> */}
             </div>
           </div>
 
@@ -584,13 +584,13 @@ export default function Home() {
                   An orchestration layer connecting enterprise platforms, communication channels, cloud environments, and operational workflows through autonomous AI agents.
                 </p>
               </div>
-              <div className="mt-auto pt-3">
+              {/* <div className="mt-auto pt-3">
                 <button className="viewall ps-0">
                   <Link href="/" className="viewallvoiletlink">
                     See How It Works
                   </Link>
                 </button>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -655,7 +655,7 @@ export default function Home() {
                   <p className={`${styles.paragraph3}`}>
                     Scan any asset—from laptops and printers to HVAC systems and elevators—and instantly report, track, and resolve issues through AI-assisted workflows.
                   </p>
-                  <div className="pt-md-2 pt-2">
+                  {/* <div className="pt-md-2 pt-2">
                     <button className="viewall ps-0">
                       <Link
                         href="/"
@@ -664,7 +664,7 @@ export default function Home() {
                         See How It Works
                       </Link>
                     </button>
-                  </div>
+                  </div> */}
                 </div>
                 {/* <Link href="https://i11fleet.com" target="_blank" rel="noreferrer" > */}
                 <div className="text-center">
@@ -689,7 +689,7 @@ export default function Home() {
                   <p className={`${styles.paragraph3}`}>
                     A centralized AI operations layer that helps teams detect anomalies, analyze logs, identify root causes, automate workflows, and accelerate incident resolution.
                   </p>
-                  <div className="pt-md-2 pt-2 ">
+                  {/* <div className="pt-md-2 pt-2 ">
                     <button className="viewall ps-0">
                       <Link
                         href="/"
@@ -698,7 +698,7 @@ export default function Home() {
                         See How It Works
                       </Link>
                     </button>
-                  </div>
+                  </div> */}
                 </div>
                 {/* <Link href="/feeds-to-leads"> */}
                  <div className="text-center">
@@ -723,7 +723,7 @@ export default function Home() {
                   <p className={`${styles.paragraph3}`}>
                     An orchestration layer connecting enterprise platforms, communication channels, cloud environments, and operational workflows through autonomous AI agents.
                   </p>
-                  <div className="pt-md-2 pt-2">
+                  {/* <div className="pt-md-2 pt-2">
                     <button className="viewall ps-0">
                       <Link
                         href="/"
@@ -732,7 +732,7 @@ export default function Home() {
                         See How It Works
                       </Link>
                     </button>
-                  </div>
+                  </div> */}
                 </div>
                 {/* <Link href="/dti-dumptruckit"> */}
                  <div className="text-center">
