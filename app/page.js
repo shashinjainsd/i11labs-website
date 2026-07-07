@@ -506,6 +506,7 @@ export default function Home() {
       </div>
 
       {/* CBRE Section */}
+      <div style={{ backgroundColor: "#F0F4F7" }} className="py-3 py-md-5">
       <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
         <div className="row gap-5">
           <div className="col-12 col-lg-6 py-2 ">
@@ -647,7 +648,7 @@ export default function Home() {
             style={{ overflowX: "scroll", scrollbarWidth: "none" }}
           >
             <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
-              <div className="card">
+              <div className="card" style={{ backgroundColor: "#F0F4F7" }}>
                 <div className="card-bodyies">
                   <p className={`${styles.paragraph1}`}>
                     Scan-N-Go
@@ -683,7 +684,7 @@ export default function Home() {
             </div>
 
             <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
-              <div className="card">
+              <div className="card" style={{ backgroundColor: "#F0F4F7" }}>
                 <div className="card-bodyies">
                   <p className={`${styles.paragraph1}`}>Unified AIOps Platform</p>
                   <p className={`${styles.paragraph3}`}>
@@ -717,7 +718,7 @@ export default function Home() {
             </div>
 
             <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
-              <div className="card">
+              <div className="card" style={{ backgroundColor: "#F0F4F7" }}>
                 <div className="card-bodyies">
                   <p className={`${styles.paragraph1}`}>Agentic AI Operations Layer</p>
                   <p className={`${styles.paragraph3}`}>
@@ -752,10 +753,11 @@ export default function Home() {
           </div>
         </div>
       </div>
+      </div>
 
 
       {/* OUR SERVICE OFFERING */}
-      <div className={`${styles.desktopbg} container-fluid py-3`}>
+      <div className={`${styles.desktopb} container-fluid py-3`}>
         <div className="container py-md-5 py-4 mx-auto" data-aos="fade-up">
           <div className="row">
             <div className="col-12 col-lg-5 py-2 ">
@@ -835,7 +837,8 @@ export default function Home() {
             </div>
           </div>
         </div>
-
+        
+        
         <div className="container d-lg-block d-none py-4">
           <div className={`${styles.vr}`} data-aos="fade-up">
             <h2 className={`${styles.heading} ps-4`}>Service Offerings</h2>
