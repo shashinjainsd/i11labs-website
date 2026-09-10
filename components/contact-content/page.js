@@ -583,7 +583,7 @@ const Contact = () => {
                         Headquarters – USA
                       </p>
                       <p className={`${styles.paragraph6} mb-0`}>
-                        8105 Rasor Blvd, Plano, TX, Dallas
+                        8105 Rasor Blvd, Plano, TX.
                       </p>
                     </div>
                   </div>
@@ -612,42 +612,9 @@ const Contact = () => {
                     <div className="d-flex flex-column">
                       <p className={`${styles.para8} mb-1`}>India Office</p>
                       <p className={`${styles.paragraph6} mb-0`}>
-                        17, 19th H Main, 1st Block, Rajajinagar, Bangalore –
+                        17, 19th H Main, 1st Block, Rajajinagar,
+                        <br /> Bangalore –
                         560010, Karnataka, India.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* card2 */}
-                <div className="col-12 col-md-12 mt-3">
-                  <div
-                    className="p-3 h-100 d-flex align-items-start"
-                    style={{
-                      backgroundColor: "#F9FAFB",
-                      border: "1px solid #E2E4E9",
-                      gap: "16px",
-                    }}
-                  >
-                    <Clock
-                      size={40}
-                      color="#B152E0"
-                      style={{
-                        backgroundColor: "#B152E01A",
-                        padding: "10px",
-                        marginTop: "10px",
-                        borderRadius: "6px",
-                        flexShrink: 0,
-                      }}
-                    />
-                    <div className="d-flex flex-column">
-                      <p className={`${styles.para8} mb-1`}>Business Hours</p>
-                      <p className={`${styles.paragraph6} mb-0`}>
-                        Monday - Friday: 9:00 AM - 6:00 PM
-                        <br />
-                        Saturday: 10:00 AM - 4:00 PM
-                        <br />
-                        Sunday: Closed
                       </p>
                     </div>
                   </div>
@@ -679,7 +646,7 @@ const Contact = () => {
                       <p className={`${styles.paragraph6} mb-0`}>
                         connect@i11labs.com
                         <br />
-                        +1 (510) 857-9196
+                        +1 972-426-2286
                       </p>
                     </div>
                   </div>
