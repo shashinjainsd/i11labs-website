@@ -30,6 +30,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
     lastName: "",
     email: "",
     phone: "",
+    smsConsent: false,
     service: "",
     date: "",
     time: "",
@@ -373,6 +374,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
         lastName: formData.lastName.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
+        smsConsent: formData.smsConsent,
         service: formData.service,
         date: formData.date,
         time: formData.time,
@@ -420,6 +422,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       lastName: "",
       email: "",
       phone: "",
+      smsConsent: false,
       service: "",
       date: "",
       time: "",
@@ -629,6 +632,31 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                   {formErrors.phone && (
                     <span className={styles.errorText}>{formErrors.phone}</span>
                   )}
+                </div>
+
+                <div className={styles.consentGroup}>
+                  <input
+                    type="checkbox"
+                    id="smsConsent"
+                    checked={formData.smsConsent}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        smsConsent: e.target.checked,
+                      }))
+                    }
+                  />
+                  <label htmlFor="smsConsent">
+                    I agree to receive text messages from i11Labs at the mobile number provided, such as appointment confirmations, reminders, and follow-ups. Message frequency varies. Consent is not a condition of purchase. Mobile information will not be shared with third parties for marketing or promotional purposes. See our{" "}
+                    <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+                      Privacy Policy
+                    </a>{" "}
+                    and{" "}
+                    <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">
+                      Terms &amp; Conditions
+                    </a>
+                    .
+                  </label>
                 </div>
               </div>
 

@@ -72,6 +72,7 @@ const Contact = () => {
       lastname: "",
       emailaddress: "",
       phonenumber: "",
+      smsconsent: false,
       message: "",
       recaptcha: "",
     },
@@ -102,6 +103,7 @@ const Contact = () => {
               lastname: values.lastname,
               emailaddress: values.emailaddress,
               phonenumber: values.phonenumber,
+              smsconsent: values.smsconsent,
               message: values.message,
             }),
           }
@@ -407,6 +409,35 @@ const Contact = () => {
                             {formik.errors.phonenumber}
                           </p>
                         )}
+                    </div>
+
+                    {/* SMS Consent */}
+                    <div className="col-12 col-md-12 col-xl-12 px-3 mb-3 mt-4">
+                      <div className="form-check">
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          id="smsconsent"
+                          name="smsconsent"
+                          checked={formik.values.smsconsent}
+                          onChange={formik.handleChange}
+                          disabled={isSubmitting}
+                        />
+                        <label
+                          htmlFor="smsconsent"
+                          className="form-check-label small text-muted"
+                        >
+                          I agree to receive text messages from i11Labs at the mobile number provided, such as appointment confirmations, reminders, and follow-ups. Message frequency varies. Consent is not a condition of purchase. Mobile information will not be shared with third parties for marketing or promotional purposes. See our{" "}
+                          <Link href="/privacy-policy" target="_blank">
+                            Privacy Policy
+                          </Link>{" "}
+                          and{" "}
+                          <Link href="/terms-and-conditions" target="_blank">
+                            Terms &amp; Conditions
+                          </Link>
+                          .
+                        </label>
+                      </div>
                     </div>
 
                     {/* Message */}

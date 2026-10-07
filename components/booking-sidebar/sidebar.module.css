@@ -960,3 +960,29 @@
 .formGroup input.inputError:focus {
   border-color: #dc2626;
 }
+
+/* SMS consent checkbox */
+.consentGroup {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.consentGroup input[type="checkbox"] {
+  margin-top: 3px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.consentGroup label {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.consentGroup label a {
+  color: #f71735;
+  text-decoration: underline;
+}

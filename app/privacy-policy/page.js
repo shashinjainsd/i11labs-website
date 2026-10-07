@@ -294,7 +294,26 @@ export default function PrivacyPolicy() {
               </div>
 
               <p className={`${styles.subheading} mt-5 mb-0`}>
-                4. Your Choices
+                4. Mobile (SMS) Information
+              </p>
+              <p className={`${styles.content} mb-0`}>
+                If you provide your mobile number through a form on our website
+                and choose to opt in, i11Labs will use it to send text messages
+                about your appointment or enquiry, such as confirmations,
+                reminders, and follow-ups. Message frequency varies. Message and
+                data rates may apply. You can opt out at any time by replying
+                STOP, or reply HELP for help. Consent to receive text messages
+                is not a condition of any purchase or service.
+              </p>
+              <p className={`${styles.content} mb-0`}>
+                Mobile information will not be shared with third parties for
+                marketing or promotional purposes. Text messaging originator
+                opt-in data and consent will not be shared with any third
+                parties.
+              </p>
+
+              <p className={`${styles.subheading} mt-5 mb-0`}>
+                5. Your Choices
               </p>
               <div className={`${styles.content} mb-0`}>
                 <ul>
@@ -311,7 +330,7 @@ export default function PrivacyPolicy() {
               </div>
 
               <p className={`${styles.subheading} mt-5 mb-0`}>
-                5. Data Retention
+                6. Data Retention
               </p>
               <p className={`${styles.content} mb-0`}>
                 We keep your data while your account is active. If you delete
@@ -320,7 +339,7 @@ export default function PrivacyPolicy() {
               </p>
 
               <p className={`${styles.subheading} mt-5 mb-0`}>
-                6. Security
+                7. Security
               </p>
               <p className={`${styles.content} mb-0`}>
                 We use reasonable safeguards to protect your data, but no method
@@ -328,7 +347,7 @@ export default function PrivacyPolicy() {
               </p>
 
               <p className={`${styles.subheading} mt-5 mb-0`}>
-                7. Children
+                8. Children
               </p>
               <p className={`${styles.content} mb-0`}>
                 CIO Fellows is for working professionals and isn't intended for
@@ -336,7 +355,7 @@ export default function PrivacyPolicy() {
               </p>
 
               <p className={`${styles.subheading} mt-5 mb-0`}>
-                8. Contact
+                9. Contact
               </p>
               <p className={`${styles.content} mb-0`}>
                 Questions about this policy? Email:{" "}
@@ -349,7 +368,7 @@ export default function PrivacyPolicy() {
               </p>
 
               <p className={`${styles.subheading} mt-5 mb-0`}>
-                9. Changes
+                10. Changes
               </p>
               <p className={`${styles.content} mb-0`}>
                 We may update this policy. Material changes will be announced in
