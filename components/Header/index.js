@@ -182,6 +182,12 @@ export default function Header() {
 
 
                                         <li className="nav-item navunderline py-2" data-bs-dismiss="offcanvas">
+                                            <Link className={`${styles.headercontent1} nav-link pt-3`} href="/staffing/">
+                                                Staffing <Image src={Arrow} className="img-fluid float-end" alt="" />
+                                            </Link>
+                                        </li>
+
+                                        <li className="nav-item navunderline py-2" data-bs-dismiss="offcanvas">
                                             <Link className={`${styles.headercontent1} nav-link pt-3`} aria-current="page" href="/our-dna">
                                                 Our DNA <Image src={Arrow} className="img-fluid float-end" alt="" />
                                             </Link>
@@ -259,6 +265,14 @@ export default function Header() {
                                             <Link className={`${styles.subheadercontent} dropdown-item py-2 mx-lg-3 mx-xl-4 ${currentRoute === "/technology-consultation-strategy/" ? styles.activeLink : ""}`} href="/technology-consultation-strategy/">Technology Consultation and Strategy</Link>
                                         </li>
                                     </ul>
+                                </li>
+
+                                <li className="nav-item">
+                                    <Link className={`${styles.headercontent} nav-link mx-lg-1 mx-xl-2 ${currentRoute?.startsWith("/staffing") ? styles.active : ""}`}
+                                        href="/staffing/"
+                                    >
+                                        Staffing
+                                    </Link>
                                 </li>
 
                                 <li className="nav-item">

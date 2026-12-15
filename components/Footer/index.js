@@ -59,6 +59,10 @@ export default function Footer() {
                       </div>
 
                       <div className={`${style.footercontent} pt-3`}>
+                        <Link href="/staffing" className={style.commonlink}>Staffing</Link>
+                      </div>
+
+                      <div className={`${style.footercontent} pt-3`}>
                         <Link href="/our-dna" className={style.commonlink}>Our DNA</Link>
                       </div>
 
