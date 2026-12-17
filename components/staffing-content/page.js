@@ -472,7 +472,7 @@ export default function StaffingContent() {
                 With over 17 years of recruiting experience, Richa began her career in specialized staffing before
                 expanding into the venture-backed startup ecosystem, partnering with companies from seed stage
                 through Series E, unicorns and businesses preparing for an IPO. Her transition into in-house talent
-                acquisition shaped her understanding of hiring from both sides of the ttable, giving her a deeper perspective on business priorities, organizational growth and talent strategy.
+                acquisition shaped her understanding of hiring from both sides of the table, giving her a deeper perspective on business priorities, organizational growth and talent strategy.
               </p>
               <button
                 type="button"
