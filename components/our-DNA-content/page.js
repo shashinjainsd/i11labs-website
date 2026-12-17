@@ -1,3 +1,5 @@
+//components\our-DNA-content\page.js
+
 "use client";
 import React, { Suspense } from "react";
 import Image from "next/image";
@@ -32,6 +34,26 @@ import {
 export default function ourDNA() {
   useEffect(() => {
     AOS.init({ duration: 1000 });
+  }, []);
+
+  // Links such as /our-dna/#priyanka-agarwal: scroll to that person's card.
+  // offsetTop ignores the AOS fade-up shift, so the final position is accurate.
+  useEffect(() => {
+    const HEADER_OFFSET = 110; // space for the fixed header
+    const id = window.location.hash.slice(1);
+    const target = id && document.getElementById(id);
+    if (!target) return undefined;
+
+    // Hold the position briefly so the browser's own smooth scroll can't override it.
+    const start = performance.now();
+    let frame = requestAnimationFrame(function settle() {
+      let top = 0;
+      for (let el = target; el; el = el.offsetParent) top += el.offsetTop;
+      window.scrollTo({ top: top - HEADER_OFFSET, behavior: "instant" });
+      if (performance.now() - start < 400) frame = requestAnimationFrame(settle);
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const handleClick = (event) => {
@@ -197,7 +219,7 @@ export default function ourDNA() {
             </div>
 
             {/* Card 2 */}
-            <div className="col-12 col-md-6">
+            <div className="col-12 col-md-6" id="priyanka-agarwal">
               <div
                 className="p-4 h-100"
                 style={{ backgroundColor: "#ffffffff" }}

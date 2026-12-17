@@ -576,6 +576,127 @@
   margin-bottom: 18px;
 }
 
+/* ---------- bio dialog ---------- */
+/* button that looks like .textLink */
+.textButton {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.bioDialog {
+  width: min(760px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(560px, 80vh);
+  max-height: min(560px, 80dvh);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--White-color);
+  color: var(--st-ink);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(25, 30, 35, 0.28);
+}
+.bioDialog[open] {
+  display: flex;
+  animation: bioIn 0.25s ease;
+}
+.bioDialog::backdrop {
+  background-color: rgba(15, 22, 30, 0.62);
+}
+@keyframes bioIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.bioInner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+.bioHeader {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 32px 16px;
+  border-bottom: 1px solid var(--st-line);
+  flex-shrink: 0;
+}
+.bioPhoto {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid #c9c9c9;
+}
+.bioHeaderText {
+  flex-grow: 1;
+  min-width: 0;
+}
+.bioRole {
+  font-family: "Bespoke-sans Light";
+  font-size: var(--normal-text);
+  line-height: 26px;
+  color: var(--st-muted);
+  margin: 4px 0 0;
+}
+.bioClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin: -4px -12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--st-ink);
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+.bioClose:hover {
+  color: var(--st-red);
+}
+.bioBody {
+  padding: 20px 32px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.bioBody .personBio {
+  line-height: 27px;
+  margin-bottom: 14px;
+}
+.bioPhilosophy {
+  background-color: var(--st-grey);
+  border-left: 4px solid var(--st-red);
+  padding: 18px 22px;
+  margin-top: 20px;
+}
+.bioQuote {
+  font-family: "Erode Regular";
+  font-size: var(--normal-text);
+  line-height: 27px;
+  color: var(--st-ink);
+  margin: 0 0 10px;
+}
+.bioQuoteBy {
+  font-family: "BespokeSans-Medium";
+  font-size: var(--normal-text1);
+  line-height: 20px;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bioDialog[open] {
+    animation: none;
+  }
+}
+
 /* ---------- CTA ---------- */
 .cta {
   background: linear-gradient(180deg, #16314a 0%, #0f2437 100%);
@@ -727,6 +848,20 @@
   .avatarWrap {
     width: 220px;
     height: 220px;
+  }
+  .bioHeader {
+    gap: 14px;
+    padding: 14px 20px 12px;
+  }
+  .bioPhoto {
+    width: 64px;
+    height: 64px;
+  }
+  .bioBody {
+    padding: 16px 20px 20px;
+  }
+  .bioPhilosophy {
+    padding: 16px;
   }
 }
 

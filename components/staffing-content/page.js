@@ -1,5 +1,7 @@
+//components\staffing-content\page.js
+
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -29,6 +31,7 @@ import {
   ClipboardCheck,
   Send,
   Handshake,
+  X,
 } from "lucide-react";
 import styles from "./staffing.module.css";
 import BookingSidebar from "../booking-sidebar/page.js";
@@ -100,8 +103,88 @@ function InfoCard({ icon, title, desc, variant = "white" }) {
   );
 }
 
+function RichaBioDialog({ isOpen, onClose }) {
+  const dialogRef = useRef(null);
+
+  // Native <dialog>: showModal() handles focus trapping, Esc to close and returning focus
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return undefined;
+
+    if (!dialog.open) dialog.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (dialog.open) dialog.close();
+    };
+  }, [isOpen]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={styles.bioDialog}
+      aria-labelledby="richa-bio-title"
+      onClose={onClose}
+      onClick={(e) => {
+        // the content fills the dialog, so a click on the dialog itself is the backdrop
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className={styles.bioInner}>
+        <div className={styles.bioHeader}>
+          <div className={styles.bioPhoto}>
+            <Image src={Richa} alt="" className={styles.avatarPhoto} width={192} height={192} />
+          </div>
+          <div className={styles.bioHeaderText}>
+            <h2 id="richa-bio-title" className={styles.personName}>Richa Mishra</h2>
+            <p className={styles.bioRole}>Talent Acquisition &amp; Strategy @<span className={styles.redI}>i</span>11Labs</p>
+          </div>
+          <button type="button" className={styles.bioClose} onClick={onClose} aria-label="Close bio">
+            <X size={22} strokeWidth={1.6} />
+          </button>
+        </div>
+
+        <div className={styles.bioBody} tabIndex={0} role="region" aria-labelledby="richa-bio-title">
+          <p className={styles.personBio}>
+            With over 17 years of recruiting experience, Richa began her career in specialized staffing before
+            expanding into the venture-backed startup ecosystem, partnering with companies from seed stage
+            through Series E, unicorns and businesses preparing for an IPO.
+          </p>
+          <p className={styles.personBio}>
+            Her transition into in-house talent acquisition shaped her understanding of hiring from both sides
+            of the table, giving her a deeper perspective on business priorities, organizational growth and
+            talent strategy.
+          </p>
+          <p className={styles.personBio}>
+            Her expertise lies in solving long-standing hiring challenges, navigating emerging technology
+            markets and accelerating talent delivery without compromising quality.
+          </p>
+          <p className={styles.personBio}>
+            At i11Labs, she combines the resourcefulness of an external recruiter with the ownership of an
+            internal talent leader, shaping recruiting strategies and building customer partnerships grounded
+            in business understanding, technical depth and accountable delivery.
+          </p>
+          <div className={styles.bioPhilosophy}>
+            <h3 className={styles.label}>Her recruiting philosophy</h3>
+            <blockquote className={styles.bioQuote}>
+              “Over the years, I’ve learned that quality recruiting is as much about discovery as it is about
+              delivery. When the context is available, we build on it. When it isn’t, we reverse-engineer the
+              requirement. Either way, the goal remains the same—finding the right talent, not just matching a
+              job description.”
+            </blockquote>
+            <p className={styles.bioQuoteBy}>— Richa Mishra</p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 export default function StaffingContent() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [isRichaBioOpen, setIsRichaBioOpen] = useState(false);
 
   return (
     <div className={styles.page}>
@@ -332,7 +415,15 @@ export default function StaffingContent() {
               </div>
               <div className="d-flex align-items-center justify-content-center gap-2 mt-3">
                 <h3 className={styles.personName}>Priyanka Agarwal</h3>
-                <span className={styles.linkedinBadge}><Linkedin size={13} strokeWidth={2} /></span>
+                <a
+                  href="https://www.linkedin.com/in/priyankaagarwal7/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.linkedinBadge}
+                  aria-label="Priyanka Agarwal on LinkedIn (opens in a new tab)"
+                >
+                  <Linkedin size={13} strokeWidth={2} />
+                </a>
               </div>
               <p className={styles.personRole}>Co-Founder and COO @<span className={styles.redI}>i</span>11Labs</p>
               <p className={styles.personBio}>
@@ -343,7 +434,7 @@ export default function StaffingContent() {
                 grit, customer obsession, and execution at scale. At i11Labs, she drives growth strategies that
                 turn partnerships into long-term success stories.
               </p>
-              <Link href="/our-dna/" className={styles.textLink}>
+              <Link href="/our-dna/#priyanka-agarwal" className={styles.textLink}>
                 Read Bio <ArrowRight size={14} strokeWidth={2} />
               </Link>
             </div>
@@ -366,18 +457,32 @@ export default function StaffingContent() {
               </div>
               <div className="d-flex align-items-center justify-content-center gap-2 mt-3">
                 <h3 className={styles.personName}>Richa Mishra</h3>
-                <span className={styles.linkedinBadge}><Linkedin size={13} strokeWidth={2} /></span>
+                <a
+                  href="https://www.linkedin.com/in/richamishra11111/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.linkedinBadge}
+                  aria-label="Richa Mishra on LinkedIn (opens in a new tab)"
+                >
+                  <Linkedin size={13} strokeWidth={2} />
+                </a>
               </div>
               <p className={styles.personRole}>Talent Acquisition &amp; Strategy @<span className={styles.redI}>i</span>11Labs</p>
               <p className={styles.personBio}>
                 With over 17 years of recruiting experience, Richa began her career in specialized staffing before
                 expanding into the venture-backed startup ecosystem, partnering with companies from seed stage
-                through Series B, unicorns and businesses preparing for an IPO. Her transition into in-house talent
-                acquisition shaped her understanding of hiring from both sides of the table.
+                through Series E, unicorns and businesses preparing for an IPO. Her transition into in-house talent
+                acquisition shaped her understanding of hiring from both sides of the ttable, giving her a deeper perspective on business priorities, organizational growth and talent strategy.
               </p>
-              <Link href="/our-dna/" className={styles.textLink}>
+              <button
+                type="button"
+                className={`${styles.textLink} ${styles.textButton}`}
+                onClick={() => setIsRichaBioOpen(true)}
+                aria-haspopup="dialog"
+                aria-label="Read Bio: Richa Mishra"
+              >
                 Read Bio <ArrowRight size={14} strokeWidth={2} />
-              </Link>
+              </button>
             </div>
           </div>
         </div>
@@ -399,6 +504,7 @@ export default function StaffingContent() {
         </div>
       </section>
 
+      <RichaBioDialog isOpen={isRichaBioOpen} onClose={() => setIsRichaBioOpen(false)} />
       <BookingSidebar isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
     </div>
   );
