@@ -86,10 +86,22 @@ export default function Footer() {
                       </div>
 
                       <div className={`${style.footercontent} pt-3`}>
-                        <Link href="/feeds-to-leads" className={style.commonlink}>
-                          FeedsToLeads
+                        <Link href="/metrics-master" className={style.commonlink}>
+                          Metrics Master
                         </Link>
                       </div>
+
+                      <div className={`${style.footercontent} pt-3`}>
+                        <Link href="/scan-n-go" className={style.commonlink}>
+                          Scan-N-Go
+                        </Link>
+                      </div>
+
+                      {/* <div className={`${style.footercontent} pt-3`}>
+                        <Link href="/feeds-to-leads" className={style.commonlink}>
+                          Feeds To Leads
+                        </Link>
+                      </div> */}
 
                       <div className={`${style.footercontent} pt-3`}>
                         <Link href="/dti-dumptruckit" className={style.commonlink}>
