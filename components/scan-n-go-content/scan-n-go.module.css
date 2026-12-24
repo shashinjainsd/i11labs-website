@@ -1340,7 +1340,7 @@
 
 @media only screen and (max-width: 991px) {
   .section {
-    padding: 72px 0;
+    padding: 72px 10px;
   }
   .hero {
     min-height: 480px;
@@ -1403,7 +1403,7 @@
 
 @media only screen and (max-width: 767px) {
   .section {
-    padding: 56px 0;
+    padding: 56px 12px;
   }
   .titleWrap {
     margin-bottom: 36px;
