@@ -29,19 +29,14 @@ import {
 import styles from "./scan-n-go.module.css";
 import BookingSidebar from "../booking-sidebar/page.js";
 
-/* ------------------------------------------------------------------
-   Pictures live in /public/images/scan-n-go/.
-   Screens that are drawn in code (capability thumbnails, AIOps
-   dashboard, AI chat) need no image file.
-------------------------------------------------------------------- */
 const IMG = {
   hero: "/images/scan-n-go/hero.png",
-  introVisual: "/images/scan-n-go/intro-visual.png", // web window + phone in one picture
+  introVisual: "/images/scan-n-go/scan-n-go-intro.png", // web window + phone in one picture
   /* "Two applications" panels: these rotate automatically */
   webApp: [1, 2, 3, 4].map((n) => `/images/scan-n-go/web-app-${n}.png`),
-  mobileApp: [1, 2, 3, 4, 5, 6].map((n) => `/images/scan-n-go/mobile-app-${n}.png`),
+  mobileApp: [1, 2, 3, 4, 5, 6].map((n) => `/images/scan-n-go/scan-n-go-app-mobile-${n}.png`),
   /* "How it works": one picture per step */
-  stepsMobile: [1, 2, 3, 4, 5, 6].map((n) => `/images/scan-n-go/steps-mobile-${n}.png`),
+  stepsMobile: [1, 2, 3, 4, 5, 6].map((n) => `/images/scan-n-go/scan-n-go-step-mobile-${n}.png`),
   stepsWeb: [1, 2, 3, 4].map((n) => `/images/scan-n-go/steps-web-${n}.png`),
 };
 
