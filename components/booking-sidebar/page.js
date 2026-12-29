@@ -11,6 +11,9 @@ import {
   MonitorPlay,
   Handshake,
   Headset,
+  MonitorPlay,
+  Handshake,
+  Headset,
   Lightbulb,
   UserRound,
   Mail,
@@ -19,8 +22,11 @@ import {
   Calendar,
   ArrowLeft,
   Share2,
+  ArrowLeft,
+  Share2,
 } from "lucide-react";
 import styles from "./sidebar.module.css";
+import ReCAPTCHA from "react-google-recaptcha";
 import ReCAPTCHA from "react-google-recaptcha";
 
 const BookingSidebar = ({ isOpen, onClose }) => {
@@ -45,15 +51,189 @@ const BookingSidebar = ({ isOpen, onClose }) => {
     time: "",
     recaptcha: "",
   });
+  const [formErrors, setFormErrors] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    service: "",
+    date: "",
+    time: "",
+    recaptcha: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingField, setEditingField] = useState(null);
+  const [editValue, setEditValue] = useState("");
+
   const [editValue, setEditValue] = useState("");
 
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [captcha, setCaptcha] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [captcha, setCaptcha] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState("");
 
   const sidebarRef = useRef(null);
+  const recaptchaRef = useRef(null);
+
+  // Validation functions
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const validatePhone = (phone) => {
+    const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+    return phoneRegex.test(phone.replace(/[\s\-\(\)]/g, ""));
+  };
+
+  const validateName = (name) => {
+    return name.trim().length >= 2;
+  };
+
+  const validateRequired = (value) => {
+    return value.trim() !== "";
+  };
+
+  // Validate individual field
+  const validateField = (field, value) => {
+    let error = "";
+
+    switch (field) {
+      case "firstName":
+      case "lastName":
+        if (!value.trim()) {
+          error = "This field is required";
+        } else if (!validateName(value)) {
+          error = "Must be at least 2 characters long";
+        }
+        break;
+      case "email":
+        if (!value.trim()) {
+          error = "Email is required";
+        } else if (!validateEmail(value)) {
+          error = "Please enter a valid email address";
+        }
+        break;
+      case "phone":
+        if (!value.trim()) {
+          error = "Phone number is required";
+        } else if (!validatePhone(value)) {
+          error = "Please enter a valid phone number";
+        }
+        break;
+      case "service":
+        if (!value.trim()) {
+          error = "Service selection is required";
+        }
+        break;
+      case "date":
+        if (!value.trim()) {
+          error = "Date selection is required";
+        }
+        break;
+      case "time":
+        if (!value.trim()) {
+          error = "Time selection is required";
+        }
+        break;
+      case "recaptcha":
+        if (!value.trim()) {
+          error = "Please complete the security verification";
+        }
+        break;
+      default:
+        break;
+    }
+
+    return error;
+  };
+
+  // Validate all personal information fields
+  const validatePersonalInfo = () => {
+    const errors = {
+      firstName: validateField("firstName", formData.firstName),
+      lastName: validateField("lastName", formData.lastName),
+      email: validateField("email", formData.email),
+      phone: validateField("phone", formData.phone),
+    };
+
+    setFormErrors((prev) => ({ ...prev, ...errors }));
+
+    // Check if all fields are valid (no errors)
+    return !Object.values(errors).some((error) => error !== "");
+  };
+
+  // Validate all fields for review step
+  const validateAllFields = () => {
+    const errors = {
+      firstName: validateField("firstName", formData.firstName),
+      lastName: validateField("lastName", formData.lastName),
+      email: validateField("email", formData.email),
+      phone: validateField("phone", formData.phone),
+      service: validateField("service", formData.service),
+      date: validateField("date", formData.date),
+      time: validateField("time", formData.time),
+      recaptcha: validateField("recaptcha", recaptchaToken),
+    };
+
+    setFormErrors(errors);
+
+    // Check if all fields are valid (no errors)
+    return !Object.values(errors).some((error) => error !== "");
+  };
+
+  // Handle input change with validation
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+
+    // Clear error when user starts typing
+    if (formErrors[field]) {
+      setFormErrors((prev) => ({
+        ...prev,
+        [field]: "",
+      }));
+    }
+  };
+
+  // Handle blur event for validation
+  const handleInputBlur = (field, value) => {
+    const error = validateField(field, value);
+    setFormErrors((prev) => ({
+      ...prev,
+      [field]: error,
+    }));
+  };
+
+  // reCAPTCHA handlers
+  const handleRecaptchaChange = (token) => {
+    console.log("reCAPTCHA completed with token:", token);
+    setRecaptchaToken(token);
+    setFormErrors((prev) => ({
+      ...prev,
+      recaptcha: "",
+    }));
+    setCaptcha(false);
+  };
+
+  const handleRecaptchaExpired = () => {
+    console.log("reCAPTCHA expired");
+    setRecaptchaToken("");
+    setFormErrors((prev) => ({
+      ...prev,
+      recaptcha: "Security check expired. Please verify again.",
+    }));
+  };
+
+  const handleRecaptchaError = () => {
+    console.error("reCAPTCHA error");
+    setRecaptchaToken("");
+    setFormErrors((prev) => ({
+      ...prev,
+      recaptcha: "Security check failed. Please try again.",
+    }));
+  };
   const recaptchaRef = useRef(null);
 
   // Validation functions
@@ -252,6 +432,13 @@ const BookingSidebar = ({ isOpen, onClose }) => {
     "Custom Project",
   ];
 
+  const services = [
+    "i11fleet Demo",
+    "AI Powered Load Board",
+    "Technical Support",
+    "Custom Project",
+  ];
+
   const timeSlots = [
     "09:00 AM",
     "10:00 AM",
@@ -299,7 +486,19 @@ const BookingSidebar = ({ isOpen, onClose }) => {
         date.getTime() - date.getTimezoneOffset() * 60000
       );
       const dateString = localDate.toISOString().split("T")[0];
+      // Create a new date in local timezone (prevent UTC shift)
+      const localDate = new Date(
+        date.getTime() - date.getTimezoneOffset() * 60000
+      );
+      const dateString = localDate.toISOString().split("T")[0];
       setFormData((prev) => ({ ...prev, date: dateString }));
+      // Clear date error when date is selected
+      if (formErrors.date) {
+        setFormErrors((prev) => ({
+          ...prev,
+          date: "",
+        }));
+      }
       // Clear date error when date is selected
       if (formErrors.date) {
         setFormErrors((prev) => ({
@@ -334,6 +533,11 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       date.getTime() - date.getTimezoneOffset() * 60000
     );
     return formData.date === localDate.toISOString().split("T")[0];
+    if (!date || !formData.date) return false;
+    const localDate = new Date(
+      date.getTime() - date.getTimezoneOffset() * 60000
+    );
+    return formData.date === localDate.toISOString().split("T")[0];
   };
 
   const isPastDate = (date) => {
@@ -344,6 +548,13 @@ const BookingSidebar = ({ isOpen, onClose }) => {
   };
 
   const nextStep = () => {
+    if (currentStep === 1) {
+      // Validate personal information before proceeding
+      if (!validatePersonalInfo()) {
+        return;
+      }
+    }
+
     if (currentStep === 1) {
       // Validate personal information before proceeding
       if (!validatePersonalInfo()) {
@@ -412,6 +623,12 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       );
     } finally {
       setIsSubmitting(false);
+      alert(
+        error.message ||
+          "There was an error booking your appointment. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -437,8 +654,27 @@ const BookingSidebar = ({ isOpen, onClose }) => {
       time: "",
       recaptcha: "",
     });
+    setFormErrors({
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      service: "",
+      date: "",
+      time: "",
+      recaptcha: "",
+    });
     setEditingField(null);
     setCurrentMonth(new Date());
+    setIsSubmitting(false);
+    setRecaptchaToken("");
+    setCaptcha(false);
+
+    // Reset reCAPTCHA
+    if (recaptchaRef.current) {
+      recaptchaRef.current.reset();
+    }
+
     setIsSubmitting(false);
     setRecaptchaToken("");
     setCaptcha(false);
@@ -472,10 +708,36 @@ const BookingSidebar = ({ isOpen, onClose }) => {
 
     // Exit edit mode
     setEditingField(null);
+    setEditValue(formData[field]); // Load existing value into temp state
+  };
+
+  const saveEditedValue = () => {
+    if (!editingField) return;
+
+    // Save updated value
+    setFormData((prev) => ({ ...prev, [editingField]: editValue }));
+
+    // Validate
+    const error = validateField(editingField, editValue);
+    setFormErrors((prev) => ({
+      ...prev,
+      [editingField]: error,
+    }));
+
+    // Exit edit mode
+    setEditingField(null);
   };
 
   const handleFieldEdit = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+
+    // Validate the field when editing in review step
+    const error = validateField(field, value);
+    setFormErrors((prev) => ({
+      ...prev,
+      [field]: error,
+    }));
+
 
     // Validate the field when editing in review step
     const error = validateField(field, value);
@@ -523,6 +785,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
         <div className={styles.sidebarHeader}>
           <div className={styles.sidebarHeader1}>
             <h3>Book Appointment</h3>
+            <h3>Book Appointment</h3>
             <p>It just takes 60 seconds</p>
           </div>
           <button
@@ -544,7 +807,15 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 }`}
               >
                 {step}
+                {step}
               </div>
+              {step < 5 && (
+                <div
+                  className={`${styles.stepLine} ${
+                    currentStep > step ? styles.active : ""
+                  }`}
+                />
+              )}
               {step < 5 && (
                 <div
                   className={`${styles.stepLine} ${
@@ -575,9 +846,16 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                       handleInputChange("firstName", e.target.value)
                     }
                     onBlur={(e) => handleInputBlur("firstName", e.target.value)}
+                    onBlur={(e) => handleInputBlur("firstName", e.target.value)}
                     placeholder="Enter your first name"
                     className={formErrors.firstName ? styles.inputError : ""}
+                    className={formErrors.firstName ? styles.inputError : ""}
                   />
+                  {formErrors.firstName && (
+                    <span className={styles.errorText}>
+                      {formErrors.firstName}
+                    </span>
+                  )}
                   {formErrors.firstName && (
                     <span className={styles.errorText}>
                       {formErrors.firstName}
@@ -594,9 +872,16 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                       handleInputChange("lastName", e.target.value)
                     }
                     onBlur={(e) => handleInputBlur("lastName", e.target.value)}
+                    onBlur={(e) => handleInputBlur("lastName", e.target.value)}
                     placeholder="Enter your last name"
                     className={formErrors.lastName ? styles.inputError : ""}
+                    className={formErrors.lastName ? styles.inputError : ""}
                   />
+                  {formErrors.lastName && (
+                    <span className={styles.errorText}>
+                      {formErrors.lastName}
+                    </span>
+                  )}
                   {formErrors.lastName && (
                     <span className={styles.errorText}>
                       {formErrors.lastName}
@@ -611,9 +896,14 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     onBlur={(e) => handleInputBlur("email", e.target.value)}
+                    onBlur={(e) => handleInputBlur("email", e.target.value)}
                     placeholder="Enter your email"
                     className={formErrors.email ? styles.inputError : ""}
+                    className={formErrors.email ? styles.inputError : ""}
                   />
+                  {formErrors.email && (
+                    <span className={styles.errorText}>{formErrors.email}</span>
+                  )}
                   {formErrors.email && (
                     <span className={styles.errorText}>{formErrors.email}</span>
                   )}
@@ -625,6 +915,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => handleInputChange("phone", e.target.value)}
+                    onBlur={(e) => handleInputBlur("phone", e.target.value)}
                     onBlur={(e) => handleInputBlur("phone", e.target.value)}
                     placeholder="Enter your phone number"
                     className={formErrors.phone ? styles.inputError : ""}
@@ -669,6 +960,8 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     !formData.email ||
                     !formData.phone ||
                     Object.values(formErrors).some((error) => error !== "")
+                    !formData.phone ||
+                    Object.values(formErrors).some((error) => error !== "")
                   }
                   className={styles.primaryButton}
                 >
@@ -703,6 +996,16 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                       }));
                     }
                   }}
+                  onClick={() => {
+                    handleInputChange("service", "i11fleet Demo");
+                    // Clear service error when service is selected
+                    if (formErrors.service) {
+                      setFormErrors((prev) => ({
+                        ...prev,
+                        service: "",
+                      }));
+                    }
+                  }}
                 >
                   <div className={styles.serviceContent}>
                     <div className={styles.serviceIcon}>
@@ -727,6 +1030,16 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                       ? styles.selected
                       : ""
                   }`}
+                  onClick={() => {
+                    handleInputChange("service", "AI Powered Load Board");
+                    // Clear service error when service is selected
+                    if (formErrors.service) {
+                      setFormErrors((prev) => ({
+                        ...prev,
+                        service: "",
+                      }));
+                    }
+                  }}
                   onClick={() => {
                     handleInputChange("service", "AI Powered Load Board");
                     // Clear service error when service is selected
@@ -773,6 +1086,16 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                       }));
                     }
                   }}
+                  onClick={() => {
+                    handleInputChange("service", "Technical Support");
+                    // Clear service error when service is selected
+                    if (formErrors.service) {
+                      setFormErrors((prev) => ({
+                        ...prev,
+                        service: "",
+                      }));
+                    }
+                  }}
                 >
                   <div className={styles.serviceContent}>
                     <div className={styles.serviceIcon}>
@@ -807,6 +1130,16 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                       }));
                     }
                   }}
+                  onClick={() => {
+                    handleInputChange("service", "Custom Project");
+                    // Clear service error when service is selected
+                    if (formErrors.service) {
+                      setFormErrors((prev) => ({
+                        ...prev,
+                        service: "",
+                      }));
+                    }
+                  }}
                 >
                   <div className={styles.serviceContent}>
                     <div className={styles.serviceIcon}>
@@ -831,7 +1164,15 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 </div>
               )}
 
+              {formErrors.service && (
+                <div style={{ marginTop: "1rem" }}>
+                  <span className={styles.errorText}>{formErrors.service}</span>
+                </div>
+              )}
+
               <div className={styles.stepActions}>
+                <button onClick={prevStep} className={styles.primaryButton}>
+                  <ArrowLeft />
                 <button onClick={prevStep} className={styles.primaryButton}>
                   <ArrowLeft />
                   Back
@@ -841,6 +1182,8 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                   disabled={!formData.service}
                   className={styles.primaryButton}
                 >
+                  Next
+                  <ArrowRight />
                   Next
                   <ArrowRight />
                 </button>
@@ -859,6 +1202,14 @@ const BookingSidebar = ({ isOpen, onClose }) => {
               <div className={styles.dateTimeSelection}>
                 {/* Calendar Section */}
                 <label>Select Date *</label>
+                {formErrors.date && (
+                  <span
+                    className={styles.errorText}
+                    style={{ display: "block", marginBottom: "0.5rem" }}
+                  >
+                    {formErrors.date}
+                  </span>
+                )}
                 {formErrors.date && (
                   <span
                     className={styles.errorText}
@@ -928,6 +1279,14 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                       {formErrors.time}
                     </span>
                   )}
+                  {formErrors.time && (
+                    <span
+                      className={styles.errorText}
+                      style={{ display: "block", marginBottom: "0.5rem" }}
+                    >
+                      {formErrors.time}
+                    </span>
+                  )}
                   <div className={styles.timeSlots}>
                     {timeSlots.map((time) => (
                       <button
@@ -936,6 +1295,16 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                         className={`${styles.timeSlot} ${
                           formData.time === time ? styles.selectedTime : ""
                         }`}
+                        onClick={() => {
+                          handleInputChange("time", time);
+                          // Clear time error when time is selected
+                          if (formErrors.time) {
+                            setFormErrors((prev) => ({
+                              ...prev,
+                              time: "",
+                            }));
+                          }
+                        }}
                         onClick={() => {
                           handleInputChange("time", time);
                           // Clear time error when time is selected
@@ -959,9 +1328,18 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     <strong>{formData.time}</strong>
                   </span>
                 )}
+                {formData.date && formData.time && (
+                  <span className={styles.appointmentSummary}>
+                    Appointment scheduled for{" "}
+                    <strong>{formatDate(formData.date)}</strong> at{" "}
+                    <strong>{formData.time}</strong>
+                  </span>
+                )}
               </div>
 
               <div className={styles.stepActions}>
+                <button onClick={prevStep} className={styles.primaryButton}>
+                  <ArrowLeft />
                 <button onClick={prevStep} className={styles.primaryButton}>
                   <ArrowLeft />
                   Back
@@ -973,11 +1351,14 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 >
                   Next
                   <ArrowRight />
+                  Next
+                  <ArrowRight />
                 </button>
               </div>
             </div>
           )}
 
+          {/* Step 4: Review & Confirm with reCAPTCHA */}
           {/* Step 4: Review & Confirm with reCAPTCHA */}
           {currentStep === 4 && (
             <div className={styles.stepContent}>
@@ -989,6 +1370,86 @@ const BookingSidebar = ({ isOpen, onClose }) => {
               <div className={styles.reviewDetails}>
                 {/* First Name */}
                 <div className={styles.detailRow}>
+                  <div className={styles.iconLabelValue}>
+                    <UserRound size={20} style={{ margin: "8px" }} />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span className={styles.detailLabel}>First Name</span>
+                      <div className={styles.detailValueContainer}>
+                        {/* {editingField === "firstName" ? (
+                          <div>
+                            <input
+                              type="text"
+                              value={formData.firstName}
+                              onChange={(e) =>
+                                handleFieldEdit("firstName", e.target.value)
+                              }
+                              className={`${styles.editInput} ${
+                                formErrors.firstName ? styles.inputError : ""
+                              }`}
+                              onBlur={() => setEditingField(null)}
+                              autoFocus
+                            />
+                            {formErrors.firstName && (
+                              <span className={styles.errorText}>
+                                {formErrors.firstName}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formData.firstName}
+                            </span>
+                            {formErrors.firstName && (
+                              <span className={styles.errorText}>
+                                {formErrors.firstName}
+                              </span>
+                            )}
+                          </div>
+                        )} */}
+                        {editingField === "firstName" ? (
+                          <div>
+                            <input
+                              type="text"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)} // Keep typing
+                              onBlur={saveEditedValue} // Save only on blur
+                              autoFocus
+                              className={`${styles.editInput} ${
+                                formErrors.firstName ? styles.inputError : ""
+                              }`}
+                            />
+                            {formErrors.firstName && (
+                              <span className={styles.errorText}>
+                                {formErrors.firstName}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formData.firstName}
+                            </span>
+                            {formErrors.firstName && (
+                              <span className={styles.errorText}>
+                                {formErrors.firstName}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => startEdit("firstName")}
+                      className={styles.editButton}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   <div className={styles.iconLabelValue}>
                     <UserRound size={20} style={{ margin: "8px" }} />
                     <div
@@ -1122,6 +1583,54 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     >
                       <Pencil size={16} />
                     </button>
+                  <div className={styles.iconLabelValue}>
+                    <UserRound size={20} style={{ margin: "8px" }} />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span className={styles.detailLabel}>Last Name</span>
+                      <div className={styles.detailValueContainer}>
+                        {editingField === "lastName" ? (
+                          <div>
+                            <input
+                              type="text"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)} // Keep typing
+                              onBlur={saveEditedValue} // Save only on blur
+                              autoFocus
+                              className={`${styles.editInput} ${
+                                formErrors.lastName ? styles.inputError : ""
+                              }`}
+                            />
+                            {formErrors.lastName && (
+                              <span className={styles.errorText}>
+                                {formErrors.lastName}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formData.lastName}
+                            </span>
+                            {formErrors.lastName && (
+                              <span className={styles.errorText}>
+                                {formErrors.lastName}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => startEdit("lastName")}
+                      className={styles.editButton}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   </div>
                 </div>
 
@@ -1175,11 +1684,107 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     >
                       <Pencil size={16} />
                     </button>
+                  <div className={styles.iconLabelValue}>
+                    <Mail size={20} style={{ margin: "8px" }} />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span className={styles.detailLabel}>Email</span>
+                      <div className={styles.detailValueContainer}>
+                        {editingField === "email" ? (
+                          <div>
+                            <input
+                              type="email"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)} // Keep typing
+                              onBlur={saveEditedValue} // Save only on blur
+                              autoFocus
+                              className={`${styles.editInput} ${
+                                formErrors.email ? styles.inputError : ""
+                              }`}
+                            />
+                            {formErrors.email && (
+                              <span className={styles.errorText}>
+                                {formErrors.email}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formData.email}
+                            </span>
+                            {formErrors.email && (
+                              <span className={styles.errorText}>
+                                {formErrors.email}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => startEdit("email")}
+                      className={styles.editButton}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   </div>
                 </div>
 
                 {/* Phone number */}
                 <div className={styles.detailRow}>
+                  <div className={styles.iconLabelValue}>
+                    <Phone size={20} style={{ margin: "8px" }} />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span className={styles.detailLabel}>Phone No</span>
+                      <div className={styles.detailValueContainer}>
+                        {editingField === "phone" ? (
+                          <div>
+                            <input
+                              type="tel"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)} // Keep typing
+                              onBlur={saveEditedValue} // Save only on blur
+                              autoFocus
+                              className={`${styles.editInput} ${
+                                formErrors.phone ? styles.inputError : ""
+                              }`}
+                            />
+                            {formErrors.phone && (
+                              <span className={styles.errorText}>
+                                {formErrors.phone}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formData.phone}
+                            </span>
+                            {formErrors.phone && (
+                              <span className={styles.errorText}>
+                                {formErrors.phone}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => startEdit("phone")}
+                      className={styles.editButton}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   <div className={styles.iconLabelValue}>
                     <Phone size={20} style={{ margin: "8px" }} />
                     <div
@@ -1288,11 +1893,115 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     >
                       <Pencil size={16} />
                     </button>
+                  <div className={styles.iconLabelValue}>
+                    <BriefcaseBusiness size={20} style={{ margin: "8px" }} />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span className={styles.detailLabel}>Service</span>
+                      <div className={styles.detailValueContainer}>
+                        {editingField === "service" ? (
+                          <div>
+                            <select
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              onBlur={saveEditedValue}
+                              autoFocus
+                              className={`${styles.serviceSelect} ${
+                                formErrors.service ? styles.inputError : ""
+                              }`}
+                            >
+                              <option value="">Select a service</option>
+                              {services.map((service) => (
+                                <option key={service} value={service}>
+                                  {service}
+                                </option>
+                              ))}
+                            </select>
+
+                            {formErrors.service && (
+                              <span className={styles.errorText}>
+                                {formErrors.service}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formData.service}
+                            </span>
+                            {formErrors.service && (
+                              <span className={styles.errorText}>
+                                {formErrors.service}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => startEdit("service")}
+                      className={styles.editButton}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   </div>
                 </div>
 
                 {/* Date */}
                 <div className={styles.detailRow}>
+                  <div className={styles.iconLabelValue}>
+                    <Calendar size={20} style={{ margin: "8px" }} />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span className={styles.detailLabel}>Date</span>
+                      <div className={styles.detailValueContainer}>
+                        {editingField === "date" ? (
+                          <div>
+                            <input
+                              type="date"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              onBlur={saveEditedValue}
+                              autoFocus
+                              className={`${styles.editInput} ${
+                                formErrors.date ? styles.inputError : ""
+                              }`}
+                            />
+
+                            {formErrors.date && (
+                              <span className={styles.errorText}>
+                                {formErrors.date}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formatDate(formData.date)}
+                            </span>
+                            {formErrors.date && (
+                              <span className={styles.errorText}>
+                                {formErrors.date}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => startEdit("date")}
+                      className={styles.editButton}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   <div className={styles.iconLabelValue}>
                     <Calendar size={20} style={{ margin: "8px" }} />
                     <div
@@ -1481,11 +2190,147 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                         and meeting details.
                       </div>
                     </div>
+                  <div className={styles.iconLabelValue}>
+                    <Clock size={20} style={{ margin: "8px" }} />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span className={styles.detailLabel}>Time</span>
+                      <div className={styles.detailValueContainer}>
+                        {editingField === "time" ? (
+                          <div>
+                            <select
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              onBlur={saveEditedValue}
+                              autoFocus
+                              className={`${styles.editInput} ${
+                                formErrors.time ? styles.inputError : ""
+                              }`}
+                            >
+                              <option value="">Select a time</option>
+                              {timeSlots.map((time) => (
+                                <option key={time} value={time}>
+                                  {time}
+                                </option>
+                              ))}
+                            </select>
+
+                            {formErrors.time && (
+                              <span className={styles.errorText}>
+                                {formErrors.time}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={styles.displayValueContainer}>
+                            <span className={styles.detailValue}>
+                              {formData.time}
+                            </span>
+                            {formErrors.time && (
+                              <span className={styles.errorText}>
+                                {formErrors.time}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => startEdit("time")}
+                      className={styles.editButton}
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* reCAPTCHA Section */}
+                <div
+                  className={styles.detailsRow}
+                  style={{
+                    marginTop: "1.5rem",
+                    padding: "1rem",
+                    background: "#ffffffff",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <div className={styles.iconLabelValue}>
+                    <div
+                      className={styles.labelValue}
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        width: "100%",
+                      }}
+                    >
+                      <div className={styles.detailValueContainer}>
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            width: "100%",
+                          }}
+                        >
+                          <ReCAPTCHA
+                            ref={recaptchaRef}
+                            sitekey="6LeNbFArAAAAAOtVkChGhNBRP-0UCFOfmPn5Wcca"
+                            onChange={handleRecaptchaChange}
+                            onExpired={handleRecaptchaExpired}
+                            onErrored={handleRecaptchaError}
+                          />
+                        </div>
+                        {formErrors.recaptcha && captcha && (
+                          <span
+                            className={styles.errorText}
+                            style={{
+                              textAlign: "center",
+                              display: "block",
+                              marginTop: "0.5rem",
+                            }}
+                          >
+                            {formErrors.recaptcha}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className={styles.detailRow}
+                  style={{ background: "#2F88511A", marginTop: "2rem" }}
+                >
+                  <div className={styles.iconLabelValue}>
+                    <CheckCircle2
+                      size={24}
+                      style={{ margin: "8px", color: "#2F8851" }}
+                    />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span
+                        className={styles.detailLabel}
+                        style={{ fontSize: "12px", color: "#2F8851" }}
+                      >
+                        Almost there!
+                      </span>
+                      <div style={{ fontSize: "10px" }}>
+                        You'll receive a confirmation email with calendar invite
+                        and meeting details.
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div className={styles.stepActions}>
+                <button onClick={prevStep} className={styles.primaryButton}>
+                  <ArrowLeft />
                 <button onClick={prevStep} className={styles.primaryButton}>
                   <ArrowLeft />
                   Back
@@ -1501,10 +2346,22 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                 >
                   {isSubmitting ? "Booking..." : "Confirm Booking"}
                   {!isSubmitting && <CheckCircle2 />}
+                <button
+                  onClick={handleSubmit}
+                  className={styles.primaryButton}
+                  disabled={
+                    isSubmitting ||
+                    Object.values(formErrors).some((error) => error !== "") ||
+                    !recaptchaToken
+                  }
+                >
+                  {isSubmitting ? "Booking..." : "Confirm Booking"}
+                  {!isSubmitting && <CheckCircle2 />}
                 </button>
               </div>
             </div>
           )}
+
 
           {/* Step 5: Success */}
           {currentStep === 5 && (
@@ -1525,15 +2382,67 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                     d="M14.1 27.2l7.1 7.2 16.7-16.8"
                   />
                 </svg>
+              {/* Animated Check Circle */}
+              <div className={styles.animatedCheckContainer}>
+                <svg className={styles.animatedCheckmark} viewBox="0 0 52 52">
+                  <circle
+                    className={styles.animatedCheckCircle}
+                    cx="26"
+                    cy="26"
+                    r="25"
+                    fill="none"
+                  />
+                  <path
+                    className={styles.animatedCheckCheck}
+                    fill="none"
+                    d="M14.1 27.2l7.1 7.2 16.7-16.8"
+                  />
+                </svg>
               </div>
 
               <h3>You're All Set!</h3>
+              <h3>You're All Set!</h3>
               <p>
+                Your appointment has been confirmed. We've sent the details to
+                your email.
                 Your appointment has been confirmed. We've sent the details to
                 your email.
               </p>
 
               <div className={styles.successActions}>
+                <div className={styles.detailRow} style={{ padding: "12px" }}>
+                  <div className={styles.iconLabelValue}>
+                    <Calendar size={24} style={{ margin: "8px" }} />
+                    <div
+                      className={styles.labelValue}
+                      style={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <span
+                        className={styles.detailLabel}
+                        style={{ fontSize: "12px", textAlign: "left" }}
+                      >
+                        When
+                      </span>
+                      <div style={{ fontSize: "8px" }}>
+                        {formData.date && formData.time && (
+                          <span
+                            className={styles.appointmentSummary}
+                            style={{
+                              color: "#111111B2",
+                              textAlign: "left",
+                              margin: "0px",
+                            }}
+                          >
+                            <p style={{ margin: "0px" }}>
+                              {formatDate(formData.date)} at {formData.time}
+                            </p>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <div className={styles.detailRow} style={{ padding: "12px" }}>
                   <div className={styles.iconLabelValue}>
                     <Calendar size={24} style={{ margin: "8px" }} />
@@ -1583,6 +2492,7 @@ const BookingSidebar = ({ isOpen, onClose }) => {
                   }}
                   className={styles.secondaryButton}
                 >
+                  <Share2 size={20} style={{ marginRight: "1rem" }} />
                   <Share2 size={20} style={{ marginRight: "1rem" }} />
                   Share Appointment
                 </button>
