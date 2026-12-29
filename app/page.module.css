@@ -1206,3 +1206,80 @@ font-size: 24px;
     padding: 28px 20px;
   }
 }
+/* AI Solutions (CBRE section): title + text, image in a white panel */
+.aiItem {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.aiItemBody {
+  flex: 1 1 auto;
+  padding-bottom: 28px;
+}
+
+.aiItemMedia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 280px;
+  padding: 32px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.aiItemMedia img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+@media only screen and (max-width: 991px) {
+  .paragraphai {
+    text-align: left;
+  }
+
+  .aiItem {
+    height: auto;
+  }
+
+  /* stacked items separated by a thin line, as in the mobile design */
+  .aiRow > div + div .aiItem {
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 1px solid #c1d1e0;
+  }
+
+  .aiItemMedia {
+    height: 260px;
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  .paragraph1 {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  .paragraph3 {
+    font-size: 16px;
+    line-height: 28px;
+  }
+
+  .aiItemBody {
+    padding-bottom: 24px;
+  }
+
+  .aiItemMedia {
+    height: 200px;
+    padding: 20px;
+  }
+
+  .aiRow > div + div .aiItem {
+    margin-top: 28px;
+    padding-top: 28px;
+  }
+}

@@ -191,15 +191,6 @@ export default function Home() {
                         backgroundPosition: "center",
                         backgroundRepeat: "no-repeat",
                       }}
-                      style={{
-                        background: `
-      linear-gradient(to bottom, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 40%),
-      url(${Bnrimage.src})
-    `,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                        backgroundRepeat: "no-repeat",
-                      }}
                     >
                       <Image
                         src={Bnrimage}
@@ -207,8 +198,7 @@ export default function Home() {
                         loading="eager"
                         alt="i11Fleet Banner"
                         title="i11Fleet"
-                        style={{ opacity: 0 }} 
-                        style={{ opacity: 0 }} 
+                        style={{ opacity: 0 }}
                       />
                     </div>
 
