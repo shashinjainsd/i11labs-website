@@ -1,3 +1,4 @@
+//app\products\page.js
 "use client";
 import { useRef, useEffect, useState } from "react";
 import styles from "../page.module.css";
@@ -6,16 +7,16 @@ import Link from "next/link";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Bnrimage from "../../public/images/home/new/i11fleetbnr.jpg";
-import Bnrimage1 from "../../public/images/home/new/feeds to leads hero bnr@2x.png";
+import Bnrimage1 from "../../public/images/home/new/scan-n-go-banner.jpg";
 // import Bnrimage2 from "../../public/images/home/new/know whereabouts crew hero bnr@2x.webp";
 import Bnrimage2 from "../../public/images/home/new/dtibnr.jpg";
 import Bnrimage3 from "../../public/images/home/new/how we serve you hero bnr@2x.webp";
 import MobBnrimage from "../../public/images/home/new/i11fleetbnr@2x.jpg";
-import MobBnrimage1 from "../../public/images/home/new/feeds to leads m@2x.png";
+import MobBnrimage1 from "../../public/images/home/new/scan-n-go-banner-mobile.jpg";
 import MobBnrimage2 from "../../public/images/home/new/dump truck it@2x.webp";
 import MobBnrimage3 from "../../public/images/home/new/service offerings@2x.webp";
 import DTI from "../../public/images/home/new/DumpTruckIt1.png";
-import FTL from "../../public/images/home/new/feedsToLeads.png";
+import SNG from "../../public/images/home/new/scan-n-go-products-screens.png";
 import i11 from "../../public/images/home/new/i11fleet.png";
 import React, { createRef } from "react";
 import AOS from "aos";
@@ -141,7 +142,7 @@ export default function Home() {
           <div className="col p-0">
             <div
               id="carouselExampleFade"
-              className="carousel slide carousel-fade"
+              className={`${styles.bannerCarousel} carousel slide carousel-fade`}
               data-bs-ride="carousel"
               data-bs-interval="3000"
               data-bs-pause="false"
@@ -224,7 +225,7 @@ export default function Home() {
   href="https://i11fleet.com"
   target="_blank"
   rel="noreferrer"
-  className="viewallvoiletlink"
+  className="viewallvoiletlink2"
 >
   Know More
 </Link>
@@ -266,7 +267,7 @@ export default function Home() {
   href="https://i11fleet.com"
   target="_blank"
   rel="noreferrer"
-  className="viewallvoiletlink"
+  className="viewallvoiletlink2"
 >
   Know More
 </Link>
@@ -309,7 +310,7 @@ export default function Home() {
   href="https://i11fleet.com"
   target="_blank"
   rel="noreferrer"
-  className="viewallvoiletlink"
+  className="viewallvoiletlink2"
 >
   Know More
 </Link>
@@ -330,8 +331,8 @@ export default function Home() {
                         src={Bnrimage1}
                         className="img-fluid"
                         loading="eager"
-                        alt="FTL Banner"
-                        title="Feeds To Leads"
+                        alt="Scan-N-Go Banner"
+                        title="Scan-N-Go"
                       />
                     </div>
                     <div
@@ -340,19 +341,19 @@ export default function Home() {
                     >
                       <div className="leftborder">
                         <h1 className={`${styles.carouselheading} mx-3`}>
-                          FeedsToLeads
+                          Scan-N-Go
                         </h1>
                       </div>
                       <div className="pt-xl-5 pt-lg-3">
                         <p className={`${styles.paragraph}`}>
-                          Less chasing, more closing — that’s the promise of
-                          FeedsToLeads.
+                          Intelligent IT Asset Management, Support &amp;
+                          Operations.
                         </p>
                       </div>
                       <div className="pt-3">
                         <button className="viewall2 ps-0">
                           <Link
-                            href="/feeds-to-leads"
+                            href="/scan-n-go"
                             className="viewallvoiletlink2"
                           >
                             Know More
@@ -367,8 +368,8 @@ export default function Home() {
                       src={Bnrimage1}
                       className="img-fluid"
                       loading="eager"
-                      alt="FTL Banner"
-                      title="Feeds To Leads"
+                      alt="Scan-N-Go Banner"
+                      title="Scan-N-Go"
                     />
                     <div
                       className="card-body"
@@ -377,19 +378,19 @@ export default function Home() {
                       <div className="mx-md-5 mx-sm-3 pt-3">
                         <div className="leftborder">
                           <h1 className={`${styles.carouselheading} mx-3`}>
-                            FeedsToLeads
+                            Scan-N-Go
                           </h1>
                         </div>
                         <div className="pt-3">
                           <p className={`${styles.paragraph}`}>
-                            Less chasing, more closing — that’s the promise of
-                            FeedsToLeads.
+                            Intelligent IT Asset Management, Support &amp;
+                            Operations.
                           </p>
                         </div>
                         <div className="pt-3">
                           <button className="viewall2 ps-0">
                             <Link
-                              href="/feeds-to-leads"
+                              href="/scan-n-go"
                               className="viewallvoiletlink2"
                             >
                               Know More
@@ -405,8 +406,8 @@ export default function Home() {
                       src={MobBnrimage1}
                       className="img-fluid w-100"
                       loading="eager"
-                      alt="FTL Banner"
-                      title="Feeds To Leads"
+                      alt="Scan-N-Go Banner"
+                      title="Scan-N-Go"
                     />
                     <div
                       className="card-body"
@@ -415,19 +416,19 @@ export default function Home() {
                       <div className="mx-md-5 mx-sm-3 pt-3">
                         <div className="leftborder">
                           <h1 className={`${styles.carouselheading} mx-3`}>
-                            FeedsToLeads
+                            Scan-N-Go
                           </h1>
                         </div>
                         <div className="pt-3">
                           <p className={`${styles.paragraph}`}>
-                            Less chasing, more closing — that’s the promise of
-                            FeedsToLeads.
+                            Intelligent IT Asset Management, Support &amp;
+                            Operations.
                           </p>
                         </div>
                         <div className="pt-3">
                           <button className="viewall2 ps-0">
                             <Link
-                              href="/feeds-to-leads"
+                              href="/scan-n-go"
                               className="viewallvoiletlink2"
                             >
                               Know More
@@ -705,7 +706,7 @@ export default function Home() {
               <p className={`${styles.subheading} ps-4 mb-0`}>Our Products</p>
             </div>
           </div>
-          <div className="col-12 col-lg-5 py-2 pt-md-3 pt-2 pt-lg-0">
+          <div className="col-12 col-lg-5 ms-lg-auto py-2 pt-md-3 pt-2 pt-lg-0">
             <p className={`${styles.para} pt-md-4 pt-2`}>
               We are your partner who listens, steps into shoes of the end user
               and then builds tech that actually works in the real world.
@@ -714,242 +715,86 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="container py-lg-5 py-3 d-lg-block d-none">
-        <div className="row align-items-stretch" data-aos="fade-up">
-          <div className="col-lg-4 col-md-6 col-12">
-            <div
-              className="d-flex flex-column h-100"
-              style={{ borderRight: "1px solid #C1D1E0", padding: "1.25rem" }}
-            >
-              <div>
-                <p className={`${styles.para1}`}>
-                  <span style={{ color: "#F71735" }}>i</span>11Fleet
+      <div className="container py-lg-5 py-4" data-aos="fade-up">
+        <div className="row g-4 align-items-stretch">
+          <div className="col-12 col-md-6 col-lg-4">
+            <div className={`${styles.productCard}`}>
+              <div className={`${styles.productCardBody}`}>
+                <p className={`${styles.para1} mb-2`}><><span style={{ color: "#F71735" }}>i</span>11Fleet</></p>
+                <p className={`${styles.para3} mb-0`}>
+                  Managing fleets is complex. Drivers, brokers, clients, deliveries - it all needs to work together. That’s where <span style={{ color: "#F71735" }}>i</span>11Fleet comes in.
                 </p>
-                <p className={`${styles.para3}`}>
-                  Managing fleets is complex. Drivers, brokers, clients,
-                  deliveries - it all needs to work together. That’s where
-                  <span style={{ color: "#F71735" }}>i</span>11Fleet comes in.
-                </p>
+                <div className="pt-4">
+                  <button className="viewall ps-0">
+                    <Link href="https://i11fleet.com" target="_blank" rel="noreferrer" className="viewallvoiletlink">
+                      Know More
+                    </Link>
+                  </button>
+                </div>
               </div>
-
-              <div className="mt-auto pt-3">
-                <button className="viewall ps-0">
-                  <Link
-                    href="https://i11fleet.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="viewallvoiletlink"
-                  >
-                    Know More
-                  </Link>
-                </button>
-              </div>
+              <Link href="https://i11fleet.com" target="_blank" rel="noreferrer" className={`${styles.productCardMedia}`}>
+                <Image
+                  src={i11}
+                  alt="i11Fleet"
+                  title="i11Fleet"
+                  sizes="(max-width: 767px) 90vw, (max-width: 991px) 45vw, 520px"
+                />
+              </Link>
             </div>
           </div>
-
-          <div className="col-lg-4 col-md-6 col-12">
-            <div
-              className="d-flex flex-column h-100"
-              style={{ borderRight: "1px solid #C1D1E0", padding: "1.25rem" }}
-            >
-              <div>
-                <p className={`${styles.para1}`}>FeedsToLeads</p>
-                <p className={`${styles.para3}`}>
-                  Less chasing, more closing - that’s the promise of Feeds To
-                  Leads.
+          <div className="col-12 col-md-6 col-lg-4">
+            <div className={`${styles.productCard}`}>
+              <div className={`${styles.productCardBody}`}>
+                <p className={`${styles.para1} mb-2`}>Scan-N-Go</p>
+                <p className={`${styles.para3} mb-0`}>
+                  Scan any asset and instantly report, track, and resolve issues through AI-assisted workflows.
                 </p>
+                <div className="pt-4">
+                  <button className="viewall ps-0">
+                    <Link href="/scan-n-go" className="viewallvoiletlink">
+                      Know More
+                    </Link>
+                  </button>
+                </div>
               </div>
-              <div className="mt-auto pt-3">
-                <button className="viewall ps-0">
-                  <Link href="/feeds-to-leads" className="viewallvoiletlink">
-                    Know More
-                  </Link>
-                </button>
-              </div>
+              <Link href="/scan-n-go" className={`${styles.productCardMedia}`}>
+                <Image
+                  src={SNG}
+                  alt="Scan-N-Go web and mobile application"
+                  title="Scan-N-Go"
+                  sizes="(max-width: 767px) 90vw, (max-width: 991px) 45vw, 520px"
+                />
+              </Link>
             </div>
           </div>
-
-          <div className="col-lg-4 col-md-6 col-12">
-            <div
-              className="d-flex flex-column h-100"
-              style={{ borderRight: "1px solid #C1D1E0", padding: "1.25rem" }}
-            >
-              <div>
-                <p className={`${styles.para1}`}>DumpTruckIt</p>
-                <p className={`${styles.para3}`}>
-                  Meet the mobile app built specifically for dump truck
-                  businesses.
+          <div className="col-12 col-md-6 col-lg-4">
+            <div className={`${styles.productCard}`}>
+              <div className={`${styles.productCardBody}`}>
+                <p className={`${styles.para1} mb-2`}>DumpTruckIt</p>
+                <p className={`${styles.para3} mb-0`}>
+                  Meet the mobile app built specifically for dump truck businesses.
                 </p>
+                <div className="pt-4">
+                  <button className="viewall ps-0">
+                    <Link href="/dti-dumptruckit" className="viewallvoiletlink">
+                      Know More
+                    </Link>
+                  </button>
+                </div>
               </div>
-              <div className="mt-auto pt-3">
-                <button className="viewall ps-0">
-                  <Link href="/dti-dumptruckit" className="viewallvoiletlink">
-                    Know More
-                  </Link>
-                </button>
-              </div>
+              <Link href="/dti-dumptruckit" className={`${styles.productCardMedia}`}>
+                <Image
+                  src={DTI}
+                  alt="DumpTruckIt"
+                  title="DumpTruckIt"
+                  sizes="(max-width: 767px) 90vw, (max-width: 991px) 45vw, 520px"
+                />
+              </Link>
             </div>
-          </div>
-        </div>
-
-        <div className="row py-lg-5 py-3" data-aos="fade-up">
-          <div className="col-lg-4 col-md-6 col-12 text-end">
-            <Link href="https://i11fleet.com"
-  target="_blank"
-  rel="noreferrer">
-              <Image
-                src={i11}
-                className="img-fluid"
-                width={338}
-                height={328}
-                alt="i11Fleet"
-                title="i11Fleet"
-              />
-            </Link>
-          </div>
-
-          <div className="col-lg-4 col-md-6 col-12 text-end">
-            <Link href="/feeds-to-leads">
-              <Image
-                src={FTL}
-                className="img-fluid"
-                width={328}
-                height={318}
-                alt="Feeds To Leads"
-                title="Feeds To Leads"
-              />
-            </Link>
-          </div>
-
-          <div className="col-lg-4 col-md-6 col-12 text-end">
-            <Link href="/dti-dumptruckit">
-              <Image
-                src={DTI}
-                className="img-fluid"
-                width={258}
-                height={248}
-                alt="DumpTruckIt"
-                title="DumpTruckIt"
-              />
-            </Link>
           </div>
         </div>
       </div>
 
-      <div
-        className="container py-lg-5 py-4 d-block d-lg-none"
-        data-aos="fade-up"
-      >
-        <div className="row">
-          <div
-            className="d-flex"
-            style={{ overflowX: "scroll", scrollbarWidth: "none" }}
-          >
-            <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
-              <div className="card">
-                <div className="card-bodyies">
-                  <p className={`${styles.para1}`}>
-                    <span style={{ color: "#F71735" }}>i</span>11Fleet
-                  </p>
-                  <p className={`${styles.para3}`}>
-                    Managing fleets is complex. Drivers, brokers, clients,
-                    deliveries—it all needs to work together. That’s where
-                    <span style={{ color: "#F71735" }}>i</span>11Fleet comes in.
-                  </p>
-                  <div className="pt-md-2 pt-2">
-                    <button className="viewall ps-0">
-                      <Link
-  href="https://i11fleet.com"
-  target="_blank"
-  rel="noreferrer"
-  className="viewallvoiletlink"
->
-  Know More
-</Link>
-                    </button>
-                  </div>
-                </div>
-                <Link href="https://i11fleet.com"
-  target="_blank"
-  rel="noreferrer">
-                  <Image
-                    src={i11}
-                    className="pt-md-5 pt-4"
-                    width={308}
-                    height={218}
-                    alt="i11Fleet"
-                    title="i11Fleet"
-                  />
-                </Link>
-              </div>
-            </div>
-
-            <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
-              <div className="card">
-                <div className="card-bodyies">
-                  <p className={`${styles.para1}`}>FeedsToLeads</p>
-                  <p className={`${styles.para3}`}>
-                    Less chasing, more closing — that’s the promise of Feeds To
-                    Leads.
-                  </p>
-                  <div className="pt-md-2 pt-2">
-                    <button className="viewall ps-0">
-                      <Link
-                        href="/feeds-to-leads"
-                        className="viewallvoiletlink"
-                      >
-                        Know More
-                      </Link>
-                    </button>
-                  </div>
-                </div>
-                <Link href="/feeds-to-leads">
-                  <Image
-                    src={FTL}
-                    className="pt-md-5 pt-4"
-                    width={278}
-                    height={188}
-                    alt="Feeds To Leads"
-                    title="Feeds To Leads"
-                  />
-                </Link>
-              </div>
-            </div>
-
-            <div className="col-lg-4 col-md-6 col-11 h-100 me-3">
-              <div className="card">
-                <div className="card-bodyies">
-                  <p className={`${styles.para1}`}>DumpTruckIt</p>
-                  <p className={`${styles.para3}`}>
-                    Meet the mobile app built specifically for dump truck
-                    businesses
-                  </p>
-                  <div className="pt-md-2 pt-2">
-                    <button className="viewall ps-0">
-                      <Link
-                        href="/dti-dumptruckit"
-                        className="viewallvoiletlink"
-                      >
-                        Know More
-                      </Link>
-                    </button>
-                  </div>
-                </div>
-                <Link href="/dti-dumptruckit">
-                  <Image
-                    src={DTI}
-                    className="pt-md-5 pt-4"
-                    width={248}
-                    height={208}
-                    alt="DumpTruckIt"
-                    title="DumpTruckIt"
-                  />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </>
   );
 }
