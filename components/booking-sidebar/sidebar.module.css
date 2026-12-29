@@ -15,30 +15,29 @@
 .bookingSidebar {
   width: 100%;
   max-width: 500px;
-  height: calc(100vh - 80px);
+  height: 100vh;
   background-color: white;
   box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
-  margin-top: 80px;
-  border-radius: 12px 0 0 12px;
+  margin-top: 0;
 }
 
 /* Header */
 .sidebarHeader {
-  padding: 20px 24px 0px 24px;
+  padding: 110px 24px 0px 24px;
   border-bottom: 1px solid #e2e4e9;
   display: flex;
   justify-content: space-between;
   align-items: center;
   background-color: #f9fafb;
-  border-top-left-radius: 12px;
+  flex-shrink: 0; /* Prevent header from shrinking */
 }
 
 .sidebarHeader1 {
   display: flex;
-  /* align-items: center; */
   flex-direction: column;
+  font-size: 12px;
 }
 
 .sidebarHeader h3 {
@@ -62,13 +61,15 @@
 }
 
 /* Progress Steps */
+/* Progress Steps */
 .progressSteps {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 24px;
+  padding: 16px 24px;
   border-bottom: 1px solid #e2e4e9;
   background-color: #f9fafb;
+  flex-shrink: 0; /* Prevent progress steps from shrinking */
 }
 
 .stepContainer {
@@ -83,38 +84,74 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   transition: all 0.3s ease;
   background-color: #e2e4e9;
   color: #6b7280;
+  border: 1px solid transparent;
 }
 
 .stepCircle.active {
-  background-color: #191e23;
+  background-color: #2F8851; /* Green background */
   color: white;
+  border-color: #E9E9E9;
 }
 
 .stepLine {
-  width: 40px;
+  width: 30px;
   height: 2px;
-  margin: 0 8px;
+  margin: 0 4px;
   background-color: #e2e4e9;
+  transition: all 0.3s ease;
 }
 
 .stepLine.active {
-  background-color: #191e23;
+  background-color: #2F8851; /* Green line for completed steps */
 }
 
-/* Content Area */
+/* Mobile Responsive Fixes */
+@media (max-width: 768px) {
+  .progressSteps {
+    padding: 16px 20px;
+  }
+
+  .stepCircle {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+
+  .stepLine {
+    width: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stepCircle {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+
+  .stepLine {
+    width: 25px;
+    margin: 0 6px;
+  }
+}
+
+/* Content Area - UPDATED FOR SCROLLING */
 .sidebarContent {
   flex: 1;
-  padding: 24px;
+  padding: 24px 24px 0px 24px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  min-height: 0; /* Important for flex child scrolling */
 }
 
 .stepContent {
-  height: 100%;
+  height: auto;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -122,6 +159,7 @@
 .stepHeader {
   text-align: left;
   margin-bottom: 32px;
+  flex-shrink: 0; /* Prevent header from shrinking */
 }
 
 .stepHeader svg {
@@ -129,7 +167,7 @@
 }
 
 .stepHeader h4 {
-  margin: 16px 0 0 0;
+  margin: 0px 0 0 0;
   font-size: 18px;
   font-weight: 600;
   color: #191e23;
@@ -146,6 +184,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  flex: 1; /* Take available space */
 }
 
 .formGroup {
@@ -209,12 +248,12 @@
 }
 
 .serviceOption.selected {
-  border-color: #C21B31;
+  border-color: #c21b31;
   background-color: rgba(194, 27, 49, 0.05);
 }
 
 .serviceOption.selected svg {
-  color: #C21B31;
+  color: #c21b31;
 }
 
 .serviceContent {
@@ -256,43 +295,7 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  color: #C21B31;
-}
-
-/* Responsive Design for Service Section */
-@media (max-width: 768px) {
-  .serviceOptions {
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, auto);
-  }
-  
-  .serviceOption {
-    height: auto;
-    min-height: 100px;
-    padding: 16px;
-  }
-  
-  .serviceContent {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-  }
-  
-  .serviceText {
-    flex: 1;
-  }
-}
-
-@media (max-width: 480px) {
-  .serviceContent {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  
-  .serviceIcon {
-    align-self: flex-start;
-  }
+  color: #c21b31;
 }
 
 /* Date & Time Selection */
@@ -300,6 +303,7 @@
   display: flex;
   flex-direction: column;
   gap: 32px;
+  flex: 1; /* Take available space */
 }
 
 /* Calendar */
@@ -377,7 +381,7 @@
 }
 
 .calendarDay.selectedDate {
-  background-color: #F7173599;
+  background-color: #f7173599;
   color: white;
 }
 
@@ -435,6 +439,7 @@
 /* Review Details */
 .reviewDetails {
   background-color: #ffffff;
+  flex: 1; /* Take available space */
 }
 
 .detailRow {
@@ -442,7 +447,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
-  padding: 16px 12px;
+  padding: 10px 12px;
   border: 1px solid #181818;
   min-height: 52px;
 }
@@ -450,7 +455,7 @@
 .detailLabel {
   font-weight: 500;
   color: #141414;
-  font-size: 14px;
+  font-size: 10px;
   min-width: 100px;
   padding-top: 4px;
 }
@@ -473,10 +478,15 @@
 
 .detailValue {
   font-weight: 600;
-  color: #374151;
-  font-size: 14px;
-  text-align: right;
+  color: #252525;
+  font-size: 13px;
+  text-align: left;
   flex: 1;
+}
+
+.iconLabelValue {
+  display: flex;
+  gap: 0.5rem;
 }
 
 /* Edit Functionality */
@@ -526,12 +536,26 @@
   border-color: #191e23;
 }
 
+.appointmentSummary {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #1ba83f; /* green */
+  font-weight: 500;
+  text-align: center;
+}
+
 /* Buttons */
 .stepActions {
   display: flex;
   gap: 12px;
   margin-top: auto;
   padding-top: 32px;
+  flex-shrink: 0; /* Prevent buttons from shrinking */
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding-bottom: 24px;
 }
 
 .primaryButton {
@@ -544,6 +568,10 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .primaryButton:hover:not(:disabled) {
@@ -551,17 +579,18 @@
 }
 
 .primaryButton:disabled {
+  background-color: #6b7280;
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .secondaryButton {
   flex: 1;
-  padding: 12px 24px;
+  padding: 10px 24px;
   background-color: white;
   color: #111111;
   border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -571,6 +600,73 @@
   background-color: #f9fafb;
 }
 
+/* Animated Success Check */
+.animatedCheckContainer {
+  margin-bottom: 16px;
+}
+
+.animatedCheckmark {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0fa247;
+  animation: scaleIn 0.6s ease-in-out;
+}
+
+.animatedCheckCircle {
+  fill: none;
+  stroke: #0fa247;
+  stroke-width: 3;
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: drawCircle 0.6s ease-in-out forwards;
+}
+
+.animatedCheckCheck {
+  fill: none;
+  stroke: white;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: drawCheck 0.4s ease-in-out 0.6s forwards;
+}
+
+@keyframes drawCircle {
+  0% {
+    stroke-dashoffset: 166;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawCheck {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes scaleIn {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 /* Success Step */
 .successContent {
   display: flex;
@@ -579,6 +675,7 @@
   justify-content: center;
   height: 100%;
   text-align: center;
+  flex: 1;
 }
 
 .successIcon {
@@ -605,12 +702,34 @@
 
 .successActions {
   display: flex;
+  flex-direction: column;
   gap: 12px;
   width: 100%;
-  max-width: 300px;
+  margin-top: auto;
+  padding: 32px 0px;
+
 }
 
-/* Responsive Design */
+/* Scrollbar Styling */
+.sidebarContent::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebarContent::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.sidebarContent::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.sidebarContent::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Mobile Responsive Fixes */
 @media (max-width: 768px) {
   .bookingSidebar {
     max-width: 100%;
@@ -621,10 +740,54 @@
 
   .sidebarHeader {
     border-top-left-radius: 0;
+    padding: 110px 20px 0px 20px;
   }
 
-  .timeSlots {
-    grid-template-columns: 1fr;
+  .sidebarContent {
+    padding: 20px 20px 0px 20px;
+    height: auto;
+  }
+
+  /* Service Options - Keep 2x2 grid on mobile */
+  .serviceOptions {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, auto);
+    gap: 10px;
+  }
+
+  .serviceOption {
+    height: 8rem;
+    padding: 16px 12px;
+  }
+
+  .serviceContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .serviceIcon {
+    margin-bottom: 0;
+  }
+
+  .serviceText {
+    gap: 4px;
+  }
+
+  .serviceName {
+    font-size: 14px;
+  }
+
+  .serviceDescription {
+    font-size: 11px;
+  }
+
+  /* Calendar - Keep web-like layout on mobile */
+  .calendarSection {
+    padding: 16px 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: white;
   }
 
   .calendarGrid {
@@ -632,107 +795,194 @@
   }
 
   .calendarDay {
-    padding: 6px 4px;
+    padding: 8px 4px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+
+  .calendarDayHeader {
+    padding: 8px 2px;
+    font-size: 11px;
+  }
+
+  /* Time Slots */
+  .timeSlots {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .timeSlot {
+    padding: 10px 6px;
     font-size: 12px;
   }
 
+  /* Step Actions */
   .stepActions {
-    flex-direction: column;
+    flex-direction: row;
+    gap: 10px;
+    padding-top: 24px;
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding-bottom: 24px;
   }
 
+  .primaryButton,
+  .secondaryButton {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  /* Review Details */
   .detailRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 8px;
+    min-height: 48px;
   }
 
   .detailValueContainer {
-    align-items: flex-start;
-    min-width: auto;
-    width: 100%;
+    align-items: flex-end;
+    min-width: 150px;
   }
 
   .displayValueContainer {
-    justify-content: space-between;
+    justify-content: flex-end;
   }
 
   .detailValue {
     text-align: left;
+    font-size: 13px;
+  }
+
+  .detailLabel {
+    font-size: 9px;
+    min-width: 80px;
+  }
+
+  /* Progress Steps */
+  .progressSteps {
+    padding: 16px 20px;
+  }
+
+  .stepLine {
+    width: 30px;
   }
 }
 
-/* Animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-.sidebarOverlay {
-  animation: fadeIn 0.2s ease-out;
-}
-
-.bookingSidebar {
-  animation: slideInRight 0.3s ease-out;
-}
-
-.sidebar-overlay {
-  animation: fadeIn 0.2s ease-out;
-}
-
-.booking-sidebar {
-  animation: slideInRight 0.3s ease-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .booking-sidebar {
-    max-width: 100% !important;
+@media (max-width: 480px) {
+  .sidebarContent {
+    padding: 16px 16px 0px 16px;
   }
 
-  .time-slots {
-    grid-template-columns: 1fr !important;
+  /* Service Options - Adjust for very small screens */
+  .serviceOptions {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, auto);
+    gap: 10px;
+  }
+
+  .serviceOption {
+    height: 9rem;
+    padding: 12px;
+  }
+
+  .serviceContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .serviceIcon {
+    align-self: flex-start;
+  }
+
+  /* Calendar - Adjust for very small screens */
+  .calendarSection {
+    padding: 14px 3rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: white;
+  }
+
+  .calendarDay {
+    padding: 6px 2px;
+    font-size: 11px;
+    min-height: 32px;
+  }
+
+  .calendarDayHeader {
+    font-size: 10px;
+    padding: 6px 1px;
+  }
+
+  /* Time Slots */
+  .timeSlots {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Ensure proper scrolling */
+  .sidebarContent {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
-/* Form focus states */
-.form-control:focus {
-  border-color: #f71735 !important;
-  box-shadow: 0 0 0 0.2rem rgba(247, 23, 53, 0.25) !important;
+/* Fix for mobile address bar */
+@supports (height: 100dvh) {
+  .bookingSidebar {
+    height: 100dvh;
+  }
 }
 
-/* Button hover effects */
-.btn1:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(247, 23, 53, 0.2);
+
+
+/* Add these to your existing sidebar.module.css */
+
+.inputError {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+}
+
+.errorText {
+  color: #dc2626;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+/* Ensure form inputs have proper styling for errors */
+.formGroup input:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+.formGroup input.inputError:focus {
+  border-color: #dc2626;
+}
+
+/* SMS consent checkbox */
+.consentGroup {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.consentGroup input[type="checkbox"] {
+  margin-top: 3px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.consentGroup label {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.consentGroup label a {
+  color: #f71735;
+  text-decoration: underline;
 }

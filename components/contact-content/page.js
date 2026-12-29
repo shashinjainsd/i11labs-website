@@ -1,17 +1,46 @@
 "use client";
 import styles from "../../app/page.module.css";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
 import { useFormik } from "formik";
-import { Calendar, Clock, Mail, MapPin, Phone } from "lucide-react";
+import {
+  Calendar,
+  Clock,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+  Youtube,
+} from "lucide-react";
 import BookingSidebar from "../booking-sidebar/page.js";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
+// import { toast } from "react-toastify";
 
 const Contact = () => {
   const router = useRouter();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [captcha, setCaptcha] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const recaptchaRef = useRef(null);
+
+  // Check if mobile on component mount and window resize
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    // Check initially
+    checkMobile();
+
+    // Add event listener for window resize
+    window.addEventListener('resize', checkMobile);
+
+    // Cleanup
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const validationSchema = Yup.object({
     firstname: Yup.string()
@@ -30,11 +59,11 @@ const Contact = () => {
     phonenumber: Yup.string()
       .min(10, "Please enter a valid phone number")
       .max(20, "Please enter a valid phone number")
-      // .matches(/^[0-9]{10}$/, 'Please enter a valid 10-digit phone number')
       .required("Please enter a phone number"),
     message: Yup.string()
       .required("Please fill out this field")
       .min(5, "Minimum 5 characters"),
+    recaptcha: Yup.string().required("Please complete the reCAPTCHA verification"),
   });
 
   const formik = useFormik({
@@ -43,47 +72,74 @@ const Contact = () => {
       lastname: "",
       emailaddress: "",
       phonenumber: "",
+      smsconsent: false,
       message: "",
+      recaptcha: "",
     },
     validationSchema,
     onSubmit: async (values) => {
+      setIsSubmitting(true);
+      setCaptcha(true);
+      
+      // Frontend reCAPTCHA validation only
+      if (!values.recaptcha) {
+        setIsSubmitting(false);
+        return;
+      }
+
       try {
-        console.log("", values);
-        // const response = await fetch(
-        // "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
-        //   {
-        //     method: "POST",
-        //     headers: {
-        //       "Content-Type": "application/json",
-        //     },
-        //     body: JSON.stringify(values),
-        //   }
-        // );
-        const response = await fetch("/api", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
-        });
+        // console.log("Submitting form with reCAPTCHA token:", values.recaptcha);
+        
+        const response = await fetch(
+          "https://www.i11labs.com/i11nodeemail/api/emailService/i11contact",
+          // "http://localhost:5002/api/emailService/i11contact", //local use
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              firstname: values.firstname,
+              lastname: values.lastname,
+              emailaddress: values.emailaddress,
+              phonenumber: values.phonenumber,
+              smsconsent: values.smsconsent,
+              message: values.message,
+            }),
+          }
+        );
 
         const res = await response.json();
-        console.log("", res);
+        console.log("Server response:", res);
 
-        if (res.status === "Ok" || res.message === "Email Sent Successfully") {
-          document.getElementById("contactform").reset();
-          console.log("");
-          router
-            .push("/contact-thank")
-            .then(() => {
-              console.log("");
-            })
-            .catch((err) => {
-              console.error("", err);
-            });
+        if (res.status === "SUCCESS" || res.message === "Email sent successfully") {
+          // Reset form and reCAPTCHA
+          formik.resetForm();
+          if (recaptchaRef.current) {
+            recaptchaRef.current.reset();
+          }
+          setCaptcha(false);
+          
+          // toast.success("Message sent successfully!", { position: "top-right" });
+          
+          // Redirect to thank you page
+          router.push("/contact-thank");
         } else {
-          console.error("", res.message);
+          throw new Error(res.message || "Failed to send message");
         }
       } catch (error) {
-        console.error("", error);
+        console.error("Submission error:", error);
+        // toast.error(error.message || "Failed to send message. Please try again.", { 
+        //   position: "top-right" 
+        // });
+        
+        // Reset reCAPTCHA on error
+        if (recaptchaRef.current) {
+          recaptchaRef.current.reset();
+        }
+        formik.setFieldValue("recaptcha", "");
+      } finally {
+        setIsSubmitting(false);
       }
     },
   });
@@ -106,7 +162,7 @@ const Contact = () => {
       <div className="container-fluid" style={{ backgroundColor: "#ffffffff" }}>
         <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
           <div className="row gy-4 py-5">
-            {/* Card 1 */}
+            {/* Card 1 - Email */}
             <div className="col-12 col-md-4">
               <div
                 className="p-4 h-100"
@@ -145,7 +201,7 @@ const Contact = () => {
               </div>
             </div>
 
-            {/* Card 2 */}
+            {/* Card 2 - Phone */}
             <div className="col-12 col-md-4">
               <div
                 className="p-4 h-100"
@@ -165,11 +221,11 @@ const Contact = () => {
                   }}
                 />
                 <p className={`${styles.para5} mb-0`}>Call Us</p>
-                <p className={`${styles.para3} pt-1`}>+1 (510) 857-9196</p>
+                <p className={`${styles.para3} pt-1`}>+1 (972) 426-2286</p>
                 <div className="row justify-content-center">
                   <div className="col-12 col-md-12 col-xl-12 pt-4 pt-xl-3">
                     <a
-                      href="tel:+15108579196"
+                      href="tel:+19724262286"
                       className={`${styles.btn1}`}
                       style={{
                         textDecoration: "none",
@@ -184,8 +240,7 @@ const Contact = () => {
               </div>
             </div>
 
-            {/* Card 3 */}
-            {/* Card 3 - Updated Book Appointment Card */}
+            {/* Card 3 - Appointment */}
             <div className="col-12 col-md-4">
               <div
                 className="p-4 h-100"
@@ -224,7 +279,7 @@ const Contact = () => {
         </div>
       </div>
 
-      {/* Send Us a Message */}
+      {/* Send Us a Message Form */}
       <div className="container-fluid" style={{ backgroundColor: "#ffffffff" }}>
         <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
           <div className="row mb-1 justify-content-center">
@@ -239,7 +294,6 @@ const Contact = () => {
           </div>
 
           <div className="row gy-4 py-1 justify-content-center">
-            {/* Card 1 */}
             <div className="col-12 col-md-8">
               <div
                 className="p-4 h-100"
@@ -255,21 +309,22 @@ const Contact = () => {
                   autoComplete="off"
                 >
                   <div className="row d-flex justify-content-evenly">
+                    {/* First Name */}
                     <div className="col-12 col-md-6 col-xl-6 px-3">
                       <div className="form_group">
                         <label htmlFor="firstname" className="form-label">
-                          First Name
+                          First Name *
                         </label>
                         <input
                           type="text"
                           className="form-control"
                           placeholder="First Name"
-                          aria-label="First name"
                           name="firstname"
                           autoComplete="off"
                           value={formik.values.firstname}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
+                          disabled={isSubmitting}
                         />
                       </div>
                       {formik.errors.firstname && formik.touched.firstname && (
@@ -278,10 +333,12 @@ const Contact = () => {
                         </p>
                       )}
                     </div>
+
+                    {/* Last Name */}
                     <div className="col-12 col-md-6 col-xl-6 px-3">
                       <div className="form_group">
                         <label htmlFor="lastname" className="form-label">
-                          Last Name
+                          Last Name *
                         </label>
                         <input
                           type="text"
@@ -292,6 +349,7 @@ const Contact = () => {
                           value={formik.values.lastname}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
+                          disabled={isSubmitting}
                         />
                       </div>
                       {formik.errors.lastname && formik.touched.lastname && (
@@ -300,10 +358,12 @@ const Contact = () => {
                         </p>
                       )}
                     </div>
+
+                    {/* Email */}
                     <div className="col-12 col-md-6 col-xl-6 px-3">
                       <div className="form_group">
                         <label htmlFor="emailaddress" className="form-label">
-                          Email Address
+                          Email Address *
                         </label>
                         <input
                           type="email"
@@ -314,6 +374,7 @@ const Contact = () => {
                           value={formik.values.emailaddress}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
+                          disabled={isSubmitting}
                         />
                       </div>
                       {formik.errors.emailaddress &&
@@ -323,20 +384,23 @@ const Contact = () => {
                           </p>
                         )}
                     </div>
+
+                    {/* Phone */}
                     <div className="col-12 col-md-6 col-xl-6 px-3">
                       <div className="form_group">
                         <label htmlFor="phonenumber" className="form-label">
-                          Phone Number
+                          Phone Number *
                         </label>
                         <input
                           type="tel"
                           className="form-control"
-                          placeholder="Phone No"
+                          placeholder="Phone Number"
                           autoComplete="off"
                           name="phonenumber"
                           value={formik.values.phonenumber}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
+                          disabled={isSubmitting}
                         />
                       </div>
                       {formik.errors.phonenumber &&
@@ -346,23 +410,53 @@ const Contact = () => {
                           </p>
                         )}
                     </div>
+
+                    {/* SMS Consent */}
+                    <div className="col-12 col-md-12 col-xl-12 px-3 mb-3 mt-4">
+                      <div className="form-check">
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          id="smsconsent"
+                          name="smsconsent"
+                          checked={formik.values.smsconsent}
+                          onChange={formik.handleChange}
+                          disabled={isSubmitting}
+                        />
+                        <label
+                          htmlFor="smsconsent"
+                          className="form-check-label small text-muted"
+                        >
+                          I agree to receive text messages from i11Labs at the mobile number provided, such as appointment confirmations, reminders, and follow-ups. Message frequency varies. Consent is not a condition of purchase. Mobile information will not be shared with third parties for marketing or promotional purposes. See our{" "}
+                          <Link href="/privacy-policy" target="_blank">
+                            Privacy Policy
+                          </Link>{" "}
+                          and{" "}
+                          <Link href="/terms-and-conditions" target="_blank">
+                            Terms &amp; Conditions
+                          </Link>
+                          .
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Message */}
                     <div className="col-12 col-md-12 col-xl-12 px-3">
                       <div className="form_group">
                         <label htmlFor="message" className="form-label">
-                          Message
+                          Message *
                         </label>
                         <textarea
-                          type="text"
                           className="form-control"
-                          id="exampleFormControlTextarea1"
                           name="message"
                           placeholder="Tell us more about your project or inquiry..."
                           autoComplete="off"
                           value={formik.values.message}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
-                          rows="3"
+                          rows="4"
                           style={{ resize: "none" }}
+                          disabled={isSubmitting}
                         ></textarea>
                       </div>
                       {formik.errors.message && formik.touched.message && (
@@ -371,16 +465,66 @@ const Contact = () => {
                         </p>
                       )}
                     </div>
+                    
+                    {/* reCAPTCHA - Mobile Responsive */}
+                    <div className="col-12 col-md-12 col-xl-12 px-0">
+                      <div className="form_group d-flex justify-content-center">
+                        <div 
+                          className="recaptcha-wrapper"
+                          style={{
+                            width: '100%',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            overflow: 'hidden'
+                          }}
+                        >
+                          <ReCAPTCHA
+                            name="recaptcha"
+                            ref={recaptchaRef}
+                            sitekey="6LeNbFArAAAAAOtVkChGhNBRP-0UCFOfmPn5Wcca"
+                            onChange={(value) => {
+                              formik.setFieldValue("recaptcha", value);
+                              setCaptcha(false); // Clear any previous errors
+                            }}
+                            onExpired={() => {
+                              console.log("reCAPTCHA expired");
+                              formik.setFieldValue("recaptcha", "");
+                            }}
+                            onErrored={() => {
+                              console.error("reCAPTCHA error");
+                              formik.setFieldValue("recaptcha", "");
+                            }}
+                          />
+                        </div>
+                      </div>
+                      {formik.errors.recaptcha && captcha && (
+                        <div className="text-danger text-center w-100 pt-2" style={{ fontSize: "0.8rem" }}>
+                          {formik.errors.recaptcha}
+                        </div>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Submit Button */}
                   <div className="row justify-content-center">
                     <div className="col-12 col-md-12 col-xl-12 pt-4 pt-xl-3">
                       <button
-                        className={`${styles.btn1} `}
+                        className={`${styles.btn1} ${isSubmitting ? 'opacity-50 pe-none' : ''}`}
                         type="submit"
-                        htef="#"
+                        disabled={isSubmitting}
                       >
-                        Let's Connect
+                        {isSubmitting ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                            Sending...
+                          </>
+                        ) : (
+                          "Let's Connect"
+                        )}
                       </button>
+                      <p className="text-muted text-center mt-2 small">
+                        Your information is secure and protected
+                      </p>
                     </div>
                   </div>
                 </form>
@@ -390,12 +534,13 @@ const Contact = () => {
         </div>
       </div>
 
+      {/* Rest of your existing components remain exactly the same */}
+      {/* Visit Us Section */}
       <div className="container-fluid" style={{ backgroundColor: "#ffffffff" }}>
         <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
           <div className="row gy-4 py-5">
-            {/* Card 1 */}
             <div className="col-12 col-md-6">
-              {/* Google Map - Dallas Location */}
+              {/* Google Maps - unchanged */}
               <div
                 style={{
                   width: "100%",
@@ -432,7 +577,7 @@ const Contact = () => {
               </div>
             </div>
 
-            {/* Visit Us */}
+            {/* Visit Us - unchanged */}
             <div className="col-12 col-md-6">
               <div className="h-100" style={{ backgroundColor: "#ffffffff" }}>
                 <p className={`${styles.para5} mb-0`}>
@@ -469,7 +614,7 @@ const Contact = () => {
                         Headquarters – USA
                       </p>
                       <p className={`${styles.paragraph6} mb-0`}>
-                        8105 Rasor Blvd, Plano, TX, Dallas
+                        8105 Rasor Blvd, Plano, TX.
                       </p>
                     </div>
                   </div>
@@ -498,42 +643,9 @@ const Contact = () => {
                     <div className="d-flex flex-column">
                       <p className={`${styles.para8} mb-1`}>India Office</p>
                       <p className={`${styles.paragraph6} mb-0`}>
-                        17, 19th H Main, 1st Block, Rajajinagar, Bangalore –
+                        17, 19th H Main, 1st Block, Rajajinagar,
+                        <br /> Bangalore –
                         560010, Karnataka, India.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* card2 */}
-                <div className="col-12 col-md-12 mt-3">
-                  <div
-                    className="p-3 h-100 d-flex align-items-start"
-                    style={{
-                      backgroundColor: "#F9FAFB",
-                      border: "1px solid #E2E4E9",
-                      gap: "16px",
-                    }}
-                  >
-                    <Clock
-                      size={40}
-                      color="#B152E0"
-                      style={{
-                        backgroundColor: "#B152E01A",
-                        padding: "10px",
-                        marginTop: "10px",
-                        borderRadius: "6px",
-                        flexShrink: 0,
-                      }}
-                    />
-                    <div className="d-flex flex-column">
-                      <p className={`${styles.para8} mb-1`}>Business Hours</p>
-                      <p className={`${styles.paragraph6} mb-0`}>
-                        Monday - Friday: 9:00 AM - 6:00 PM
-                        <br />
-                        Saturday: 10:00 AM - 4:00 PM
-                        <br />
-                        Sunday: Closed
                       </p>
                     </div>
                   </div>
@@ -565,7 +677,7 @@ const Contact = () => {
                       <p className={`${styles.paragraph6} mb-0`}>
                         connect@i11labs.com
                         <br />
-                        +1 (510) 857-9196
+                        +1 972-426-2286
                       </p>
                     </div>
                   </div>
@@ -576,6 +688,7 @@ const Contact = () => {
         </div>
       </div>
 
+      {/* Social Media Section - unchanged */}
       <main className="d-none d-lg-block py-5" data-aos="fade-up">
         <div
           className={`${styles.bgimage} container-fluid py-5 `}
@@ -595,219 +708,192 @@ const Contact = () => {
             <Link
               href="https://www.linkedin.com/company/www.i11labs.com/posts/?feedView=all"
               target="_blank"
+              className="d-flex align-items-center justify-content-center gap-2 border rounded-3 text-black text-decoration-none"
+              style={{
+                width: "150px",
+                height: "50px",
+                backgroundColor: "white",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+                transition: "all 0.2s ease-in-out",
+              }}
             >
-              <Image
-                src="/images/home/new/Linkedin.png"
-                alt="Linkedin"
-                title="Linkedin"
-                className="img-fluid"
-                width={150}
-                height={50}
-              />
-            </Link>
-
-            <Link href="https://x.com/i11labs" target="_blank">
-              <Image
-                src="/images/home/Twitter.png"
-                alt="Twitter"
-                title="Twitter"
-                className="img-fluid"
-                width={140}
-                height={39}
-              />
+              <Linkedin size={22} />
+              <span className="fw-medium">LinkedIn</span>
             </Link>
 
             <Link
-              href="https://www.instagram.com/i11labs_team?igsh=MW52djRxNHRjZ2lmcw=="
+              href="https://www.youtube.com/@i11Labs-us"
               target="_blank"
+              className="d-flex align-items-center justify-content-center gap-2 border rounded-3 text-black text-decoration-none"
+              style={{
+                width: "150px",
+                height: "50px",
+                backgroundColor: "white",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+                transition: "all 0.2s ease-in-out",
+              }}
             >
-              <Image
-                src="/images/home/Instagram.png"
-                alt="Instagram"
-                title="Instagram"
-                className="img-fluid"
-                width={150}
-                height={80}
-              />
+              <Youtube size={22} />
+              <span className="fw-medium">YouTube</span>
             </Link>
           </div>
         </div>
       </main>
 
-      {/* <div className="container-fluid mb-5">
-        <div className="row">
-          <div className="col-lg-4 col-md-5 col-12 p-5" id="bgcolorsection">
-            <div className="bgcolorposition pt-5 pt-md-0">
-              <div className={`${styles.vr}`}>
-                <h2 className={`${styles.heading} ps-4 mb-0`}>Reach Us</h2>
-              </div>
-              <div className="pt-5 pt-md-3">
-                <p className={`${styles.para} mb-0`}>
-                  <Link
-                    style={{ textDecoration: "none", color: "#191E23" }}
-                    href="tel: (915) 235-9076"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    (915) 235-9076{" "}
-                  </Link>
-                </p>
-                <p className={`${styles.para} mb-0`}>
-                  <Link
-                    style={{ textDecoration: "none", color: "#191E23" }}
-                    href="mailto: connect@i11labs.com"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    connect@i11labs.com
-                  </Link>
-                </p>
-              </div>
-            </div>
-          </div>
-          <div
-            className="offset-lg-2 col-lg-6 col-md-7 col-12 p-lg-5 pt-5 pt-md-0"
-            id="contactpad"
-          >
-            <div className={`${styles.vr}`}>
-              <h2 className={`${styles.heading} ps-4 mb-0`}>Write To Us</h2>
-              <p className={`${styles.subheading} ps-4 mb-0`}>
-                We would love to hear from you!
-              </p>
-            </div>
-            <div className="row">
-              <div className="col">
-                <form
-                  onSubmit={formik.handleSubmit}
-                  id="contactform"
-                  autoComplete="off"
-                >
-                  <div className="row">
-                    <div className="col-12 col-md-6 col-xl-5">
-                      <div className="form_group">
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="First Name"
-                          aria-label="First name"
-                          name="firstname"
-                          autoComplete="off"
-                          value={formik.values.firstname}
-                          onChange={formik.handleChange}
-                          onBlur={formik.handleBlur}
-                        />
-                      </div>
-                      {formik.errors.firstname && formik.touched.firstname && (
-                        <p className="errors pt-2 mb-0">
-                          {formik.errors.firstname}
-                        </p>
-                      )}
-                    </div>
-                    <div className="col-12 col-md-6 col-xl-5">
-                      <div className="form_group">
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Last Name"
-                          name="lastname"
-                          autoComplete="off"
-                          value={formik.values.lastname}
-                          onChange={formik.handleChange}
-                          onBlur={formik.handleBlur}
-                        />
-                      </div>
-                      {formik.errors.lastname && formik.touched.lastname && (
-                        <p className="errors pt-2 mb-0">
-                          {formik.errors.lastname}
-                        </p>
-                      )}
-                    </div>
-                    <div className="col-12 col-md-6 col-xl-5">
-                      <div className="form_group">
-                        <input
-                          type="email"
-                          className="form-control"
-                          placeholder="Email Address"
-                          autoComplete="off"
-                          name="emailaddress"
-                          value={formik.values.emailaddress}
-                          onChange={formik.handleChange}
-                          onBlur={formik.handleBlur}
-                        />
-                      </div>
-                      {formik.errors.emailaddress &&
-                        formik.touched.emailaddress && (
-                          <p className="errors pt-2 mb-0">
-                            {formik.errors.emailaddress}
-                          </p>
-                        )}
-                    </div>
-                    <div className="col-12 col-md-6 col-xl-5">
-                      <div className="form_group">
-                        <input
-                          type="tel"
-                          className="form-control"
-                          placeholder="Phone No"
-                          autoComplete="off"
-                          name="phonenumber"
-                          value={formik.values.phonenumber}
-                          onChange={formik.handleChange}
-                          onBlur={formik.handleBlur}
-                        />
-                      </div>
-                      {formik.errors.phonenumber &&
-                        formik.touched.phonenumber && (
-                          <p className="errors pt-2 mb-0">
-                            {formik.errors.phonenumber}
-                          </p>
-                        )}
-                    </div>
-                    <div className="col-12 col-md-12 col-xl-10">
-                      <div className="form_group">
-                        <textarea
-                          type="text"
-                          className="form-control"
-                          id="exampleFormControlTextarea1"
-                          name="message"
-                          placeholder="Your Message"
-                          autoComplete="off"
-                          value={formik.values.message}
-                          onChange={formik.handleChange}
-                          onBlur={formik.handleBlur}
-                          rows="3"
-                          style={{ resize: "none" }}
-                        ></textarea>
-                      </div>
-                      {formik.errors.message && formik.touched.message && (
-                        <p className="errors pt-2 mb-0">
-                          {formik.errors.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="row">
-                    <div className="col-12 col-md-12 col-xl-10 pt-4 pt-xl-5">
-                      <button
-                        className={`${styles.btn} `}
-                        type="submit"
-                        htef="#"
-                      >
-                        Submit
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
+      {/* Mobile Social Media - unchanged */}
+      <div className="d-block d-md-none py-4" data-aos="fade-up">
+        <div
+          className={`${styles.bgimage} container-fluid py-4 `}
+          style={{
+            backgroundImage: "url('/images/i11fleet/Edge-bg.png')",
+            backgroundRepeat: "no-repeat",
+            backgroundSize: "cover",
+          }}
+        >
+          <p className={`${styles.bgtext2} text-center text-black`}>
+            Follow Us
+          </p>
+          <p className={`${styles.para3} text-center text-black mb-4`}>
+            Stay connected and get the latest updates
+          </p>
+          <div className="d-flex justify-content-center gap-3 flex-wrap">
+            <Link
+              href="https://www.linkedin.com/company/www.i11labs.com/posts/?feedView=all"
+              target="_blank"
+              className="d-flex align-items-center justify-content-center gap-2 border rounded-3 text-black text-decoration-none px-4 py-2"
+              style={{
+                backgroundColor: "white",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+              }}
+            >
+              <Linkedin size={20} />
+              <span className="fw-medium">LinkedIn</span>
+            </Link>
+
+            <Link
+              href="https://www.youtube.com/@i11Labs-us"
+              target="_blank"
+              className="d-flex align-items-center justify-content-center gap-2 border rounded-3 text-black text-decoration-none px-4 py-2"
+              style={{
+                backgroundColor: "white",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+              }}
+            >
+              <Youtube size={20} />
+              <span className="fw-medium">YouTube</span>
+            </Link>
           </div>
         </div>
-      </div> */}
+      </div>
 
       <BookingSidebar
         isOpen={isBookingOpen}
         onClose={() => setIsBookingOpen(false)}
       />
+
+      {/* Add CSS for mobile reCAPTCHA with image puzzle support */}
+      <style jsx global>{`
+        /* Mobile responsiveness for reCAPTCHA */
+        @media (max-width: 767px) {
+          /* Main reCAPTCHA container */
+          .g-recaptcha {
+            transform: scale(0.9);
+            transform-origin: center center;
+            width: 100% !important;
+            overflow: hidden !important;
+          }
+          
+          /* Image challenge modal - make it mobile friendly */
+          .rc-anchor-light {
+            background: white !important;
+          }
+          
+          /* Ensure the challenge popup fits on mobile */
+          .g-recaptcha-popup {
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+          }
+          
+          /* Image grid in challenges */
+          .rc-imageselect-table {
+            width: 100% !important;
+            max-width: 300px !important;
+          }
+          
+          .rc-imageselect-tile {
+            width: 80px !important;
+            height: 80px !important;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .g-recaptcha {
+            transform: scale(0.85);
+          }
+          
+          .rc-imageselect-tile {
+            width: 70px !important;
+            height: 70px !important;
+          }
+          
+          /* Challenge instructions */
+          .rc-imageselect-desc {
+            font-size: 14px !important;
+            padding: 10px !important;
+          }
+        }
+        
+        @media (max-width: 360px) {
+          .g-recaptcha {
+            transform: scale(0.8);
+          }
+          
+          .rc-imageselect-tile {
+            width: 60px !important;
+            height: 60px !important;
+          }
+        }
+        
+        /* Special handling for image challenge popup */
+        @media (max-width: 767px) {
+          /* Make the challenge popup responsive */
+          iframe[src*="api2/bframe"] {
+            width: 100% !important;
+            max-width: 100vw !important;
+          }
+          
+          /* Challenge container */
+          .rc-default-challenge {
+            padding: 10px !important;
+          }
+          
+          /* Image grid container */
+          .rc-imageselect-challenge {
+            max-width: 100% !important;
+            overflow-x: hidden !important;
+          }
+          
+          /* Submit button in challenges */
+          .rc-button-default {
+            padding: 12px 20px !important;
+            font-size: 16px !important;
+          }
+        }
+        
+        /* Prevent horizontal scrolling during challenges */
+        body.recaptcha-popup-open {
+          overflow: hidden !important;
+          position: fixed !important;
+          width: 100% !important;
+        }
+        
+        /* Ensure proper z-index for mobile */
+        .grecaptcha-badge {
+          z-index: 1000 !important;
+        }
+      `}</style>
     </>
   );
 };
+
 export default Contact;

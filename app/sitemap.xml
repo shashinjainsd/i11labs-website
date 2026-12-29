@@ -15,12 +15,17 @@
 <url>
   <loc>https://www.i11labs.com/dti-dumptruckit/</loc>
   <lastmod>2024-07-27T08:17:08+00:00</lastmod>
-  <priority>0.80</priority>
+  <priority>0.90</priority>
 </url>
 <url>
   <loc>https://www.i11labs.com/feeds-to-leads/</loc>
   <lastmod>2024-07-27T08:17:08+00:00</lastmod>
-  <priority>0.80</priority>
+  <priority>0.90</priority>
+</url>
+<url>
+  <loc>https://www.i11labs.com/metrics-master/</loc>
+  <lastmod>2024-07-27T08:17:08+00:00</lastmod>
+  <priority>0.90</priority>
 </url>
 <url>
   <loc>https://www.i11labs.com/ai-integration-development/</loc>
@@ -77,6 +82,16 @@
   <lastmod>2024-07-27T08:17:34+00:00</lastmod>
   <priority>0.80</priority>
 </url>
+<url>
+  <loc>https://www.i11labs.com/metrics-master/terms-and-conditions/</loc>
+  <lastmod>2026-04-17</lastmod>
+  <priority>0.60</priority>
+</url>
+  <url>
+    <loc>https://www.i11labs.com/metrics-master/privacy-policy/</loc>
+    <lastmod>2026-04-17</lastmod>
+    <priority>0.60</priority>
+  </url>
 
 
 </urlset>
