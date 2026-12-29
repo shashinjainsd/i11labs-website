@@ -9,7 +9,7 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import DTI from "../public/images/home/new/DumpTruckIt1.png";
-import i11 from "../public/images/home/new/i11fleet.png";
+import i11 from "../public/images/home/new/i11fleet-1.png";
 import SNG from "../public/images/home/new/scan-n-go.png";
 import AIO from "../public/images/home/new/aiops-platform.png";
 import OPR from "../public/images/home/new/aiops-operation-layer.png";
