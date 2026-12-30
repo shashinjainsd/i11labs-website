@@ -1153,6 +1153,14 @@ font-size: 24px;
   border: 1px solid #dde4ea;
 }
 
+.productCard1 {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background:#F0F4F7;
+  border: 1px solid #cad1d6;
+}
+
 .productCardBody {
   flex: 1 1 auto;
   min-height: 300px;
@@ -1169,6 +1177,26 @@ font-size: 24px;
   overflow: hidden;
 }
 
+.productCardMedia1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  padding: 36px 32px;
+  border-top: 1px solid #cad1d6;
+  overflow: hidden;
+}
+
+.productCardMedia1 img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
 .productCardMedia img {
   display: block;
   width: auto;
@@ -1177,6 +1205,9 @@ font-size: 24px;
   max-height: 100%;
   object-fit: contain;
   transition: transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.productCardMedia1:hover img {
+  transform: scale(1.04);
 }
 
 .productCardMedia:hover img {
@@ -1206,80 +1237,23 @@ font-size: 24px;
     padding: 28px 20px;
   }
 }
-/* AI Solutions (CBRE section): title + text, image in a white panel */
-.aiItem {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+/* Card title for longer names (AI Solutions cards) */
+.productCardTitle {
+  line-height: 1.3;
+  margin-bottom: 16px;
 }
 
-.aiItemBody {
-  flex: 1 1 auto;
-  padding-bottom: 28px;
-}
+@media only screen and (max-width: 767px) {
+  .productCardTitle {
+    font-size: 24px;
+  }
 
-.aiItemMedia {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 280px;
-  padding: 32px;
-  background: #ffffff;
-  overflow: hidden;
-}
-
-.aiItemMedia img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-@media only screen and (max-width: 991px) {
   .paragraphai {
     text-align: left;
   }
 
-  .aiItem {
-    height: auto;
-  }
-
-  /* stacked items separated by a thin line, as in the mobile design */
-  .aiRow > div + div .aiItem {
-    margin-top: 40px;
-    padding-top: 40px;
-    border-top: 1px solid #c1d1e0;
-  }
-
-  .aiItemMedia {
-    height: 260px;
-  }
-}
-
-@media only screen and (max-width: 767px) {
-  .paragraph1 {
-    font-size: 24px;
-    line-height: 36px;
-  }
-
-  .paragraph3 {
-    font-size: 16px;
-    line-height: 28px;
-  }
-
-  .aiItemBody {
-    padding-bottom: 24px;
-  }
-
-  .aiItemMedia {
-    height: 200px;
-    padding: 20px;
-  }
-
-  .aiRow > div + div .aiItem {
-    margin-top: 28px;
-    padding-top: 28px;
+  .headingai {
+    font-size: 30px;
+    line-height: 1.3;
   }
 }

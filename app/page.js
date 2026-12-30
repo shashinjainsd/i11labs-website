@@ -321,10 +321,10 @@ export default function Home() {
         </div>
       </div>
 
-      {/* CBRE Section */}
+      {/* Scan-N-Go Section */}
       <div style={{ backgroundColor: "#F0F4F7" }} className="py-3 py-md-5">
       <div className="container pt-md-5 pt-2 mx-auto" data-aos="fade-up">
-        <div className="row gap-5">
+        <div className="row">
           <div className="col-12 col-lg-6 py-2 ">
             <div className={`${styles.vr}`}>
               <h2 className={`${styles.headingai} ps-4 mb-0`}>Building the Next Generation</h2>
@@ -332,7 +332,7 @@ export default function Home() {
               <p className={`${styles.subheading} ps-4 mb-0`}>Our AI Solutions</p>
             </div>
           </div>
-          <div className="col-12 col-lg-5 py-2 pt-md-3 pt-2 pt-lg-0">
+          <div className="col-12 col-lg-5 ms-lg-auto py-2 pt-md-3 pt-2 pt-lg-0">
             <p className={`${styles.paragraphai} pt-md-4 pt-2`}>
               Not just ideas. Working AI-powered solutions designed to solve real operational challenges across facilities, infrastructure, and enterprise operations. 
             </p>
@@ -341,57 +341,57 @@ export default function Home() {
       </div>
 
       <div className="container py-lg-5 py-4" data-aos="fade-up">
-        <div className={`${styles.aiRow} row g-lg-4`}>
-          <div className="col-12 col-lg-4">
-            <div className={`${styles.aiItem}`}>
-              <div className={`${styles.aiItemBody}`}>
-                <p className={`${styles.paragraph1} mb-2`}>Scan-N-Go</p>
+        <div className="row g-4 align-items-stretch">
+          <div className="col-12 col-md-6 col-lg-4">
+            <div className={`${styles.productCard1}`}>
+              <div className={`${styles.productCardBody}`}>
+                <p className={`${styles.paragraph1} ${styles.productCardTitle}`}>Scan-N-Go</p>
                 <p className={`${styles.paragraph3} mb-0`}>
                   Scan any asset—from laptops and printers to HVAC systems and elevators—and instantly report, track, and resolve issues through AI-assisted workflows.
                 </p>
               </div>
-              <div className={`${styles.aiItemMedia}`}>
+              <div className={`${styles.productCardMedia1}`}>
                 <Image
                   src={SNG}
                   alt="Scan-N-Go"
                   title="Scan-N-Go"
-                  sizes="(max-width: 991px) 90vw, 400px"
+                  sizes="(max-width: 767px) 90vw, (max-width: 991px) 45vw, 360px"
                 />
               </div>
             </div>
           </div>
-          <div className="col-12 col-lg-4">
-            <div className={`${styles.aiItem}`}>
-              <div className={`${styles.aiItemBody}`}>
-                <p className={`${styles.paragraph1} mb-2`}>Unified AIOps Platform</p>
+          <div className="col-12 col-md-6 col-lg-4">
+            <div className={`${styles.productCard1}`}>
+              <div className={`${styles.productCardBody}`}>
+                <p className={`${styles.paragraph1} ${styles.productCardTitle}`}>Unified AIOps Platform</p>
                 <p className={`${styles.paragraph3} mb-0`}>
                   A centralized AI operations layer that helps teams detect anomalies, analyze logs, identify root causes, automate workflows, and accelerate incident resolution.
                 </p>
               </div>
-              <div className={`${styles.aiItemMedia}`}>
+              <div className={`${styles.productCardMedia1}`}>
                 <Image
                   src={AIO}
                   alt="AI Ops Platform"
                   title="AI Ops Platform"
-                  sizes="(max-width: 991px) 90vw, 400px"
+                  sizes="(max-width: 767px) 90vw, (max-width: 991px) 45vw, 360px"
                 />
               </div>
             </div>
           </div>
-          <div className="col-12 col-lg-4">
-            <div className={`${styles.aiItem}`}>
-              <div className={`${styles.aiItemBody}`}>
-                <p className={`${styles.paragraph1} mb-2`}>Agentic AI Operations Layer</p>
+          <div className="col-12 col-md-6 col-lg-4">
+            <div className={`${styles.productCard1}`}>
+              <div className={`${styles.productCardBody}`}>
+                <p className={`${styles.paragraph1} ${styles.productCardTitle}`}>Agentic AI Operations Layer</p>
                 <p className={`${styles.paragraph3} mb-0`}>
                   An orchestration layer connecting enterprise platforms, communication channels, cloud environments, and operational workflows through autonomous AI agents.
                 </p>
               </div>
-              <div className={`${styles.aiItemMedia}`}>
+              <div className={`${styles.productCardMedia1}`}>
                 <Image
                   src={OPR}
                   alt="Operational AI Layer"
                   title="Operational AI Layer"
-                  sizes="(max-width: 991px) 90vw, 400px"
+                  sizes="(max-width: 767px) 90vw, (max-width: 991px) 45vw, 360px"
                 />
               </div>
             </div>
